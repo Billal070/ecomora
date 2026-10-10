@@ -84,7 +84,7 @@ export default function Header() {
               <LanguageToggle />
               <a
                 href="/register"
-                className="inline-flex items-center justify-center rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-dark transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                className="inline-flex items-center justify-center rounded-full bg-navy px-6 py-2.5 text-sm font-bold text-white shadow-pill hover:bg-primary-dark hover:-translate-y-px transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 {t.nav.getStarted}
               </a>
@@ -133,7 +133,7 @@ export default function Header() {
                 <a
                   href="/register"
                   onClick={closeMenu}
-                  className="block rounded-lg bg-primary px-3 py-2.5 text-center text-base font-semibold text-white hover:bg-primary-dark transition-colors"
+                  className="block rounded-full bg-navy px-3 py-3 text-center text-base font-bold text-white shadow-pill hover:bg-primary-dark transition-all"
                 >
                   {t.nav.getStarted}
                 </a>

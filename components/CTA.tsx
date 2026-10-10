@@ -7,10 +7,11 @@ export default function CTA() {
 
   return (
     <section id="cta" className="py-20 sm:py-24 lg:py-32 relative overflow-hidden">
-      <div className="absolute inset-0 bg-gradient-to-br from-navy via-[#1a2744] to-navy" />
-      <div className="absolute top-0 left-1/4 w-[600px] h-[600px] rounded-full bg-gradient-to-br from-primary/15 to-transparent blur-3xl" />
-      <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] rounded-full bg-gradient-to-tl from-secondary/10 to-transparent blur-3xl" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] rounded-full bg-gradient-to-r from-primary/5 via-secondary/5 to-primary/5 blur-3xl" />
+      <div className="absolute inset-0 bg-gradient-to-br from-[#1e3a8a] via-navy to-[#0b1120]" />
+      <div className="absolute inset-0 bg-gradient-to-tr from-primary/25 via-transparent to-secondary/20" />
+      <div className="absolute top-0 left-1/4 w-[600px] h-[600px] rounded-full bg-gradient-to-br from-primary/30 to-transparent blur-3xl" />
+      <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] rounded-full bg-gradient-to-tl from-secondary/25 to-transparent blur-3xl" />
+      <div className="absolute inset-0 dot-grid-light opacity-20 [mask-image:radial-gradient(ellipse_60%_60%_at_50%_50%,black,transparent)]" />
 
       <div className="relative mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center">
         <div className="inline-flex items-center rounded-full bg-white/10 border border-white/10 px-4 py-2 mb-8">

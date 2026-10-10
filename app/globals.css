@@ -31,6 +31,10 @@
     @apply rounded-2xl border border-line bg-surface shadow-card-elevated;
   }
 
+  .card-premium {
+    @apply rounded-[1.75rem] border border-white/60 bg-surface shadow-panel ring-1 ring-line/60;
+  }
+
   .card-interactive {
     @apply rounded-2xl border border-line bg-surface shadow-card transition-all duration-300 hover:shadow-card-hover hover:border-primary/20 hover:-translate-y-1;
   }
@@ -139,6 +143,44 @@
 
   .animate-pulse-soft {
     animation: pulseSoft 3s ease-in-out infinite;
+  }
+
+  .dot-grid {
+    background-image: radial-gradient(rgb(37 99 235 / 0.22) 1.2px, transparent 1.2px);
+    background-size: 22px 22px;
+  }
+
+  .dot-grid-light {
+    background-image: radial-gradient(rgb(255 255 255 / 0.25) 1.2px, transparent 1.2px);
+    background-size: 24px 24px;
+  }
+
+  .candle {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: candlePulse 3.4s ease-in-out infinite;
+  }
+
+  .trend-draw {
+    stroke-dasharray: 640;
+    stroke-dashoffset: 640;
+    animation: drawLine 2.8s ease-out 0.3s forwards;
+  }
+}
+
+@keyframes candlePulse {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.78);
+  }
+}
+
+@keyframes drawLine {
+  to {
+    stroke-dashoffset: 0;
   }
 }
 

@@ -5,70 +5,60 @@ import { useLanguage } from "./LanguageProvider";
 export default function About() {
   const { t } = useLanguage();
 
+  const tiles = [
+    <svg key="trend" className="h-5 w-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" />
+    </svg>,
+    <svg key="globe" className="h-5 w-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418" />
+    </svg>,
+    <svg key="grid" className="h-5 w-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+    </svg>,
+    <svg key="info" className="h-5 w-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+    </svg>,
+  ];
+
   return (
-    <section id="about" className="py-20 sm:py-24 lg:py-32 bg-gradient-to-b from-pale/50 to-surface relative overflow-hidden">
-      <div className="absolute top-1/2 right-0 w-[500px] h-[500px] rounded-full bg-gradient-to-l from-primary/5 to-transparent blur-3xl -translate-y-1/2" />
+    <section id="about" className="py-20 sm:py-24 lg:py-28 bg-gradient-to-b from-surface via-[#EFF4FF] to-pale relative overflow-hidden">
+      <div className="absolute top-1/2 -left-32 w-[520px] h-[520px] rounded-full bg-gradient-to-r from-primary/12 to-transparent blur-3xl -translate-y-1/2" />
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
           <div>
-            <div className="section-badge mb-4">{t.about.eyebrow}</div>
+            <div className="section-badge mb-4 shadow-sm">{t.about.eyebrow}</div>
             <h2 className="section-heading mb-6">{t.about.title}</h2>
             <p className="text-lg text-slate leading-relaxed mb-8">{t.about.description}</p>
-            <div className="space-y-4">
+            <div className="space-y-3">
               {t.about.points.map((point, i) => (
-                <div key={i} className="flex items-center gap-3">
-                  <div className="flex h-6 w-6 items-center justify-center rounded-full bg-accent/10">
-                    <svg className="h-3.5 w-3.5 text-accent" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor">
+                <div key={i} className="flex items-center gap-3 rounded-2xl border border-white bg-white/80 px-4 py-3 shadow-card backdrop-blur-sm">
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent to-accent/70 shadow-md shadow-accent/25">
+                    <svg className="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                     </svg>
                   </div>
-                  <span className="text-base font-medium text-navy">{point}</span>
+                  <span className="text-base font-semibold text-navy">{point}</span>
                 </div>
               ))}
             </div>
           </div>
 
           <div className="relative">
-            <div className="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-primary/5 to-secondary/5 blur-2xl" />
-            <div className="relative card-elevated p-8">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="card-summary p-5">
-                  <div className="icon-container-sm mb-3">
-                    <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" />
-                    </svg>
+            <div className="absolute -inset-5 rounded-[2.5rem] bg-gradient-to-br from-primary/20 via-secondary/10 to-transparent blur-2xl" />
+            <div className="relative rounded-[2rem] bg-gradient-to-br from-navy via-[#16233f] to-[#1e3a8a] p-8 shadow-panel overflow-hidden">
+              <div className="absolute inset-0 dot-grid-light opacity-30 [mask-image:radial-gradient(ellipse_80%_70%_at_50%_20%,black,transparent)]" />
+              <div className="absolute -top-20 -right-20 h-64 w-64 rounded-full bg-gradient-to-bl from-primary/40 to-transparent blur-3xl" />
+              <div className="relative grid grid-cols-2 gap-4">
+                {tiles.map((icon, i) => (
+                  <div key={i} className="rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur-sm shadow-lg">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-secondary to-primary text-white shadow-md mb-4">
+                      {icon}
+                    </div>
+                    <div className="h-2.5 w-3/4 rounded-full bg-white/30 mb-2" />
+                    <div className="h-2 w-1/2 rounded-full bg-white/20" />
                   </div>
-                  <div className="h-2.5 w-3/4 rounded-full bg-line mb-2" />
-                  <div className="h-2 w-1/2 rounded-full bg-line" />
-                </div>
-                <div className="card-summary p-5">
-                  <div className="icon-container-sm mb-3">
-                    <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418" />
-                    </svg>
-                  </div>
-                  <div className="h-2.5 w-3/4 rounded-full bg-line mb-2" />
-                  <div className="h-2 w-1/2 rounded-full bg-line" />
-                </div>
-                <div className="card-summary p-5">
-                  <div className="icon-container-sm mb-3">
-                    <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
-                    </svg>
-                  </div>
-                  <div className="h-2.5 w-3/4 rounded-full bg-line mb-2" />
-                  <div className="h-2 w-1/2 rounded-full bg-line" />
-                </div>
-                <div className="card-summary p-5">
-                  <div className="icon-container-sm mb-3">
-                    <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
-                    </svg>
-                  </div>
-                  <div className="h-2.5 w-3/4 rounded-full bg-line mb-2" />
-                  <div className="h-2 w-1/2 rounded-full bg-line" />
-                </div>
+                ))}
               </div>
             </div>
           </div>

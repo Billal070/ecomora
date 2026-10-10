@@ -20,23 +20,36 @@ export default function Features() {
     </svg>,
   ];
 
+  const tileTints = [
+    "from-primary to-primary-dark shadow-primary/30",
+    "from-secondary to-primary shadow-secondary/30",
+    "from-accent to-accent/70 shadow-accent/30",
+    "from-navy to-[#334155] shadow-navy/30",
+  ];
+
   return (
-    <section id="features" className="py-20 sm:py-24 lg:py-32 bg-pale relative overflow-hidden">
-      <div className="absolute top-0 right-0 w-[500px] h-[500px] rounded-full bg-gradient-to-bl from-primary/5 to-transparent blur-3xl" />
-      <div className="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full bg-gradient-to-tr from-secondary/5 to-transparent blur-3xl" />
+    <section id="features" className="py-20 sm:py-24 lg:py-28 bg-gradient-to-b from-[#DBEAFE]/50 via-pale to-surface relative overflow-hidden">
+      <div className="absolute top-0 right-0 w-[520px] h-[520px] rounded-full bg-gradient-to-bl from-primary/15 to-transparent blur-3xl" />
+      <div className="absolute bottom-0 left-0 w-[420px] h-[420px] rounded-full bg-gradient-to-tr from-secondary/15 to-transparent blur-3xl" />
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto mb-16">
-          <div className="section-badge mb-4">{t.features.eyebrow}</div>
+        <div className="text-center max-w-2xl mx-auto mb-14 lg:mb-16">
+          <div className="section-badge mb-4 shadow-sm">{t.features.eyebrow}</div>
           <h2 className="section-heading">{t.features.title}</h2>
           <p className="section-subheading">{t.features.subtitle}</p>
         </div>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {t.features.items.map((item, i) => (
-            <div key={i} className="card-interactive p-6">
-              <div className="icon-container mb-5">{icons[i]}</div>
-              <h3 className="text-lg font-semibold text-navy mb-2">{item.title}</h3>
+            <div
+              key={i}
+              className="group relative rounded-[1.5rem] border border-white bg-white/90 shadow-card-elevated p-6 backdrop-blur-sm overflow-hidden transition-all duration-300 hover:shadow-panel hover:-translate-y-1.5"
+            >
+              <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
+              <div className={`flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${tileTints[i]} text-white shadow-lg mb-5`}>
+                {icons[i]}
+              </div>
+              <h3 className="text-lg font-bold text-navy mb-2">{item.title}</h3>
               <p className="text-sm text-slate leading-relaxed">{item.description}</p>
             </div>
           ))}

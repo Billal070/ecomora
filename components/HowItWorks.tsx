@@ -18,28 +18,35 @@ export default function HowItWorks() {
   ];
 
   return (
-    <section id="how-it-works" className="py-20 sm:py-24 lg:py-32 bg-gradient-to-b from-surface to-pale/50 relative overflow-hidden">
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] rounded-full bg-gradient-to-b from-pale/60 to-transparent blur-3xl" />
+    <section id="how-it-works" className="py-20 sm:py-24 lg:py-28 bg-gradient-to-b from-surface via-[#EFF4FF] to-[#DBEAFE]/50 relative overflow-hidden">
+      <div className="absolute top-10 left-1/2 -translate-x-1/2 w-[720px] h-[320px] rounded-full bg-gradient-to-b from-primary/10 to-transparent blur-3xl" />
+      <div className="absolute inset-0 dot-grid opacity-25 [mask-image:radial-gradient(ellipse_60%_50%_at_50%_30%,black,transparent)]" />
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto mb-16">
-          <div className="section-badge mb-4">{t.howItWorks.eyebrow}</div>
+        <div className="text-center max-w-2xl mx-auto mb-14 lg:mb-16">
+          <div className="section-badge mb-4 shadow-sm">{t.howItWorks.eyebrow}</div>
           <h2 className="section-heading">{t.howItWorks.title}</h2>
           <p className="section-subheading">{t.howItWorks.subtitle}</p>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-8">
+        <div className="grid md:grid-cols-3 gap-6 lg:gap-8">
           {t.howItWorks.steps.map((step, i) => (
             <div
               key={i}
-              className="card-interactive p-8 text-center"
+              className="group relative rounded-[1.75rem] border border-white bg-white/90 shadow-card-elevated p-8 text-center backdrop-blur-sm overflow-hidden transition-all duration-300 hover:shadow-panel hover:-translate-y-1.5 hover:border-primary/20"
             >
-              <div className="icon-container-lg mx-auto mb-6">
-                {icons[i]}
+              <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-b from-primary/[0.05] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+              <div className="relative">
+                <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary-dark text-white shadow-lg shadow-primary/30">
+                  {icons[i]}
+                </div>
+                <div className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-bold tracking-wider text-primary mb-4">
+                  STEP {String(i + 1).padStart(2, "0")}
+                </div>
+                <h3 className="text-xl font-bold text-navy mb-3">{step.title}</h3>
+                <p className="text-slate leading-relaxed">{step.description}</p>
               </div>
-              <div className="text-sm font-bold text-primary/40 mb-3">STEP {String(i + 1).padStart(2, "0")}</div>
-              <h3 className="text-xl font-semibold text-navy mb-3">{step.title}</h3>
-              <p className="text-slate leading-relaxed">{step.description}</p>
             </div>
           ))}
         </div>

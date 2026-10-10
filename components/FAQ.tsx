@@ -17,8 +17,9 @@ export default function FAQ() {
   };
 
   return (
-    <section id="faq" className="py-20 sm:py-24 lg:py-32 bg-gradient-to-b from-surface to-pale/50 relative overflow-hidden">
-      <div className="absolute top-0 right-0 w-[400px] h-[400px] rounded-full bg-gradient-to-bl from-primary/5 to-transparent blur-3xl" />
+    <section id="faq" className="py-20 sm:py-24 lg:py-32 bg-gradient-to-b from-surface via-[#EFF4FF] to-[#DBEAFE]/40 relative overflow-hidden">
+      <div className="absolute top-0 right-0 w-[440px] h-[440px] rounded-full bg-gradient-to-bl from-primary/12 to-transparent blur-3xl" />
+      <div className="absolute bottom-0 left-0 w-[360px] h-[360px] rounded-full bg-gradient-to-tr from-secondary/12 to-transparent blur-3xl" />
 
       <div className="relative mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">

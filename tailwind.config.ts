@@ -24,10 +24,12 @@ const config: Config = {
         sans: ["var(--font-inter)", "var(--font-bengali)", "system-ui", "sans-serif"],
       },
       boxShadow: {
-        "card": "0 1px 3px 0 rgb(0 0 0 / 0.04), 0 1px 2px -1px rgb(0 0 0 / 0.04)",
-        "card-hover": "0 10px 25px -3px rgb(37 99 235 / 0.1), 0 4px 6px -4px rgb(37 99 235 / 0.05)",
-        "card-elevated": "0 20px 50px -12px rgb(37 99 235 / 0.12), 0 8px 16px -8px rgb(0 0 0 / 0.04)",
+        "card": "0 1px 3px 0 rgb(0 0 0 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.06)",
+        "card-hover": "0 16px 40px -12px rgb(37 99 235 / 0.22), 0 6px 12px -6px rgb(37 99 235 / 0.08)",
+        "card-elevated": "0 24px 60px -16px rgb(37 99 235 / 0.22), 0 10px 20px -10px rgb(15 23 42 / 0.08)",
         "auth": "0 25px 60px -15px rgb(37 99 235 / 0.15), 0 12px 24px -12px rgb(0 0 0 / 0.05)",
+        "panel": "0 40px 90px -24px rgb(37 99 235 / 0.35), 0 16px 32px -16px rgb(15 23 42 / 0.18)",
+        "pill": "0 12px 28px -8px rgb(15 23 42 / 0.25), 0 4px 8px -4px rgb(15 23 42 / 0.1)",
       },
       animation: {
         "fade-up": "fadeUp 0.6s ease-out forwards",
