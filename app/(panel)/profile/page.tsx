@@ -1,0 +1,196 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useLanguage } from "@/components/LanguageProvider";
+import { PageHeader } from "@/components/panel/ui";
+
+const menuIcons = {
+  recharge: (
+    <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+    </svg>
+  ),
+  withdraw: (
+    <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 18.75a60.68 60.68 0 0121.75 0M2.25 18.75a60.68 60.68 0 0121.75 0M2.25 18.75V6.375c0-.621.504-1.125 1.125-1.125h19.5c.621 0 1.125.504 1.125 1.125v12.375m-21.75 0a48.774 48.774 0 0110.125-2.25m2.625 2.25a48.774 48.774 0 0010.125-2.25" />
+    </svg>
+  ),
+  records: (
+    <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+    </svg>
+  ),
+  bank: (
+    <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" />
+    </svg>
+  ),
+  password: (
+    <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+    </svg>
+  ),
+  logout: (
+    <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+    </svg>
+  ),
+  chevron: (
+    <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+    </svg>
+  ),
+};
+
+export default function ProfilePage() {
+  const { t } = useLanguage();
+  const router = useRouter();
+  const p = t.panel.profile;
+  const [confirming, setConfirming] = useState(false);
+
+  const menu = [
+    { href: "/recharge", label: p.menuRecharge, icon: menuIcons.recharge, danger: false },
+    { href: "/withdraw", label: p.menuWithdraw, icon: menuIcons.withdraw, danger: false },
+    { href: "/records", label: p.menuRecords, icon: menuIcons.records, danger: false },
+    { href: "/bank-account", label: p.menuBank, icon: menuIcons.bank, danger: false },
+    { href: "/password", label: p.menuPassword, icon: menuIcons.password, danger: false },
+  ];
+
+  const accountRows = [
+    { label: p.userName, value: null },
+    { label: p.userId, value: null },
+    { label: p.email, value: null },
+    { label: p.mobile, value: null },
+  ];
+
+  return (
+    <div>
+      <PageHeader eyebrow={p.eyebrow} title={p.title} />
+
+      <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#1e3a8a] via-navy to-[#0b1120] shadow-panel p-6 sm:p-8 mb-6">
+        <div className="absolute inset-0 bg-gradient-to-tr from-primary/30 via-transparent to-secondary/25" />
+        <div className="absolute -top-20 -right-20 h-64 w-64 rounded-full bg-gradient-to-bl from-primary/50 to-transparent blur-3xl" />
+        <div className="relative">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4 justify-between mb-6">
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-wider text-slate-300 mb-1">
+                {p.balance}
+              </p>
+              <p className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+                — <span className="text-lg font-bold text-secondary">USDT</span>
+              </p>
+            </div>
+            <Link
+              href="/recharge"
+              className="inline-flex items-center justify-center rounded-full bg-white px-7 py-3 text-sm font-bold text-navy shadow-pill hover:bg-pale transition-colors shrink-0"
+            >
+              {p.menuRecharge}
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-3 gap-3 pt-5 border-t border-white/10">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1">
+                {p.totalRecharge}
+              </p>
+              <p className="text-base sm:text-lg font-bold text-white">— USDT</p>
+            </div>
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1">
+                {p.totalWithdrawn}
+              </p>
+              <p className="text-base sm:text-lg font-bold text-white">— USDT</p>
+            </div>
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1">
+                {p.inviteCode}
+              </p>
+              <p className="text-base sm:text-lg font-bold text-white font-mono">—</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="rounded-[1.75rem] border border-white bg-white/90 shadow-card-elevated backdrop-blur-sm overflow-hidden mb-6">
+        <div className="px-5 sm:px-6 pt-5 pb-2">
+          <h2 className="text-base font-bold text-navy">{p.accountTitle}</h2>
+        </div>
+        <dl>
+          {accountRows.map((row, i) => (
+            <div
+              key={row.label}
+              className={`flex items-center justify-between px-5 sm:px-6 py-3.5 ${i > 0 ? "border-t border-line/60" : ""}`}
+            >
+              <dt className="text-sm text-slate">{row.label}</dt>
+              <dd className="text-sm font-semibold text-slate/60">
+                {row.value ?? p.notAvailable}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      <nav className="rounded-[1.75rem] border border-white bg-white/90 shadow-card-elevated backdrop-blur-sm overflow-hidden" aria-label={p.title}>
+        {menu.map((item, i) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className={`flex items-center gap-4 px-5 sm:px-6 py-4 transition-colors hover:bg-pale/60 ${i > 0 ? "border-t border-line/60" : ""}`}
+          >
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary/15 to-secondary/10 text-primary shrink-0">
+              {item.icon}
+            </span>
+            <span className="flex-1 text-[15px] font-semibold text-navy">{item.label}</span>
+            <span className="text-slate/60">{menuIcons.chevron}</span>
+          </Link>
+        ))}
+        <button
+          type="button"
+          onClick={() => setConfirming(true)}
+          className="flex w-full items-center gap-4 px-5 sm:px-6 py-4 transition-colors hover:bg-red-50 border-t border-line/60"
+        >
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-500/10 text-red-500 shrink-0">
+            {menuIcons.logout}
+          </span>
+          <span className="flex-1 text-left text-[15px] font-semibold text-red-500">{p.menuLogout}</span>
+          <span className="text-red-300">{menuIcons.chevron}</span>
+        </button>
+      </nav>
+
+      {confirming && (
+        <div
+          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-navy/60 backdrop-blur-sm p-4 animate-fade-in"
+          onClick={() => setConfirming(false)}
+          role="alertdialog"
+          aria-modal="true"
+          aria-label={p.logoutTitle}
+        >
+          <div
+            className="w-full max-w-sm rounded-[1.75rem] border border-white bg-surface shadow-panel p-6 sm:p-7 text-center animate-fade-up"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-red-500/10 text-red-500">
+              {menuIcons.logout}
+            </div>
+            <h2 className="text-lg font-bold text-navy mb-1">{p.logoutTitle}</h2>
+            <p className="text-sm text-slate leading-relaxed mb-6">{p.logoutDesc}</p>
+            <div className="grid grid-cols-2 gap-3">
+              <button type="button" onClick={() => setConfirming(false)} className="btn-secondary">
+                {p.cancel}
+              </button>
+              <button
+                type="button"
+                onClick={() => router.push("/login")}
+                className="inline-flex items-center justify-center rounded-xl bg-red-500 px-6 py-3 text-sm font-semibold text-white hover:bg-red-600 transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 active:scale-[0.98]"
+              >
+                {p.confirmLogout}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
