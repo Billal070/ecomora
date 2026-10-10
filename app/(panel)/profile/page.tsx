@@ -182,7 +182,16 @@ export default function ProfilePage() {
               </button>
               <button
                 type="button"
-                onClick={() => router.push("/login")}
+                // DEMO-AUTH: clears the temporary demo session. Delete with the demo-auth cleanup.
+                onClick={async () => {
+                  try {
+                    await fetch("/api/auth/demo-logout", { method: "POST" });
+                  } catch {
+                    // Logout proceeds regardless; there is no server state to protect.
+                  } finally {
+                    router.push("/login");
+                  }
+                }}
                 className="inline-flex items-center justify-center rounded-xl bg-red-500 px-6 py-3 text-sm font-semibold text-white hover:bg-red-600 transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 active:scale-[0.98]"
               >
                 {p.confirmLogout}

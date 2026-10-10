@@ -327,6 +327,10 @@ const en = {
       copied: "Copied to clipboard",
       copyFailed: "Copy failed. Please try again.",
     },
+    demoBanner: {
+      title: "Demo Account",
+      desc: "Sample data on these pages is for testing only and is not real financial information.",
+    },
   },
   footer: {
     description:

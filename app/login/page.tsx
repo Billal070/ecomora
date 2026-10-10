@@ -1,10 +1,58 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  // DEMO-AUTH: temporary dev-only demo hint. Delete with the demo-auth cleanup.
+  const [demoEmail, setDemoEmail] = useState<string | null>(null);
+
+  // DEMO-AUTH: asks the server whether temporary demo sign-in is enabled.
+  // In production the server answers { enabled: false } and no hint is shown.
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/auth/demo-login")
+      .then((res) => res.json())
+      .then((data: { enabled?: boolean; demoEmail?: string }) => {
+        if (!cancelled && data.enabled && typeof data.demoEmail === "string") {
+          setDemoEmail(data.demoEmail);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+    try {
+      const res = await fetch("/api/auth/demo-login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const data: { ok?: boolean; error?: string } = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        setError(typeof data.error === "string" ? data.error : "Sign-in failed. Please try again.");
+        return;
+      }
+      router.push("/home");
+    } catch {
+      setError("Network error. Please check your connection and try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#EFF4FF] via-[#F8FAFF] to-[#EFF6FF] flex items-center justify-center px-4 py-12 relative overflow-hidden">
@@ -35,12 +83,32 @@ export default function LoginPage() {
           <h2 className="text-2xl font-bold text-navy text-center mb-1">Welcome Back</h2>
           <p className="text-slate text-center mb-8">Sign in to access your account</p>
 
-          <form onSubmit={(e) => e.preventDefault()} className="space-y-4">
+          {demoEmail ? (
+            <p className="mb-6 rounded-xl border border-primary/20 bg-primary/[0.06] px-4 py-3 text-center text-sm text-navy">
+              Demo mode — sign in with <span className="font-mono font-semibold">{demoEmail}</span>
+            </p>
+          ) : null}
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {error ? (
+              <p role="alert" className="rounded-xl border border-red-500/30 bg-red-500/[0.07] px-4 py-3 text-sm font-medium text-red-600">
+                {error}
+              </p>
+            ) : null}
             <div className="relative">
               <svg className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate/50" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
               </svg>
-              <input type="email" className="form-input-icon" placeholder="Enter your email" aria-label="Email" />
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                autoComplete="email"
+                className="form-input-icon"
+                placeholder="Enter your email"
+                aria-label="Email"
+              />
             </div>
 
             <div className="relative">
@@ -49,6 +117,10 @@ export default function LoginPage() {
               </svg>
               <input
                 type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                autoComplete="current-password"
                 className="form-input-icon pr-12"
                 placeholder="Enter password"
                 aria-label="Password"
@@ -78,8 +150,12 @@ export default function LoginPage() {
               </a>
             </div>
 
-            <button type="submit" className="btn-gradient w-full text-center text-base py-3.5">
-              Login to Dashboard
+            <button
+              type="submit"
+              disabled={loading}
+              className="btn-gradient w-full text-center text-base py-3.5 disabled:cursor-wait disabled:opacity-70"
+            >
+              {loading ? "Signing in…" : "Login to Dashboard"}
             </button>
           </form>
 
