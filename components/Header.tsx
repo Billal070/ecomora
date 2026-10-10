@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
+import Link from "next/link";
 import { useLanguage } from "./LanguageProvider";
 import LanguageToggle from "./LanguageToggle";
 
@@ -32,13 +33,20 @@ export default function Header() {
   useEffect(() => {
     if (!mobileOpen) return;
     const handleClick = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (menuRef.current && !menuRef.current.contains(target) && buttonRef.current && !buttonRef.current.contains(target)) {
         setMobileOpen(false);
       }
     };
     document.addEventListener("mousedown", handleClick);
     return () => document.removeEventListener("mousedown", handleClick);
   }, [mobileOpen]);
+
+  const closeMenu = useCallback(() => setMobileOpen(false), []);
+
+  const toggleMenu = useCallback(() => {
+    setMobileOpen((prev) => !prev);
+  }, []);
 
   const navLinks = [
     { href: "#about", label: t.nav.about },
@@ -56,9 +64,9 @@ export default function Header() {
       <div className="bg-surface/95 backdrop-blur-sm border-b border-line">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex h-16 items-center justify-between">
-            <a href="#" className="flex items-center gap-2.5" aria-label="Ecomora home">
+            <Link href="/" className="flex items-center gap-2.5" aria-label="Ecomora home">
               <BrandMark />
-            </a>
+            </Link>
 
             <nav className="hidden md:flex items-center gap-8" aria-label="Main navigation">
               {navLinks.map((link) => (
@@ -75,7 +83,7 @@ export default function Header() {
             <div className="hidden md:flex items-center gap-4">
               <LanguageToggle />
               <a
-                href="#cta"
+                href="/register"
                 className="inline-flex items-center justify-center rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-dark transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 {t.nav.getStarted}
@@ -86,7 +94,7 @@ export default function Header() {
               <LanguageToggle />
               <button
                 ref={buttonRef}
-                onClick={() => setMobileOpen(!mobileOpen)}
+                onClick={toggleMenu}
                 className="inline-flex items-center justify-center rounded-lg p-2 text-slate hover:text-ink hover:bg-pale transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 aria-expanded={mobileOpen}
                 aria-controls="mobile-menu"
@@ -115,7 +123,7 @@ export default function Header() {
                 <a
                   key={link.href}
                   href={link.href}
-                  onClick={() => setMobileOpen(false)}
+                  onClick={closeMenu}
                   className="block rounded-lg px-3 py-2.5 text-base font-medium text-slate hover:text-primary hover:bg-pale transition-colors"
                 >
                   {link.label}
@@ -123,8 +131,8 @@ export default function Header() {
               ))}
               <div className="pt-3 border-t border-line">
                 <a
-                  href="#cta"
-                  onClick={() => setMobileOpen(false)}
+                  href="/register"
+                  onClick={closeMenu}
                   className="block rounded-lg bg-primary px-3 py-2.5 text-center text-base font-semibold text-white hover:bg-primary-dark transition-colors"
                 >
                   {t.nav.getStarted}

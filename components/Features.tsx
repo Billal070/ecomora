@@ -21,8 +21,11 @@ export default function Features() {
   ];
 
   return (
-    <section id="features" className="py-16 sm:py-20 lg:py-28 bg-pale">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section id="features" className="py-16 sm:py-20 lg:py-28 bg-pale relative overflow-hidden">
+      <div className="absolute top-0 right-0 w-[400px] h-[400px] rounded-full bg-gradient-to-bl from-primary/5 to-transparent blur-3xl" />
+      <div className="absolute bottom-0 left-0 w-[300px] h-[300px] rounded-full bg-gradient-to-tr from-secondary/5 to-transparent blur-3xl" />
+
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-12 lg:mb-16">
           <p className="text-sm font-semibold text-primary uppercase tracking-wider mb-3">
             {t.features.eyebrow}
@@ -39,9 +42,9 @@ export default function Features() {
           {t.features.items.map((item, i) => (
             <div
               key={i}
-              className="rounded-2xl border border-line bg-surface p-6 hover:shadow-lg hover:border-primary/20 transition-all duration-300"
+              className="rounded-2xl border border-line bg-surface p-6 shadow-card hover:shadow-card-hover hover:border-primary/20 hover:-translate-y-1 transition-all duration-300"
             >
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary mb-5">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-primary/15 to-primary/5 text-primary mb-5">
                 {icons[i]}
               </div>
               <h3 className="text-lg font-semibold text-navy mb-2">

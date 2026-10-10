@@ -10,6 +10,7 @@ const config: Config = {
       colors: {
         primary: "#2563EB",
         "primary-dark": "#1D4ED8",
+        "primary-light": "#3B82F6",
         navy: "#0F172A",
         secondary: "#38BDF8",
         pale: "#F4F8FF",
@@ -22,12 +23,19 @@ const config: Config = {
       fontFamily: {
         sans: ["var(--font-inter)", "var(--font-bengali)", "system-ui", "sans-serif"],
       },
+      boxShadow: {
+        "card": "0 1px 3px 0 rgb(0 0 0 / 0.04), 0 1px 2px -1px rgb(0 0 0 / 0.04)",
+        "card-hover": "0 10px 25px -3px rgb(37 99 235 / 0.1), 0 4px 6px -4px rgb(37 99 235 / 0.05)",
+        "card-elevated": "0 20px 40px -12px rgb(37 99 235 / 0.15)",
+      },
       animation: {
         "fade-up": "fadeUp 0.6s ease-out forwards",
         "fade-in": "fadeIn 0.6s ease-out forwards",
         "slide-down": "slideDown 0.3s ease-out forwards",
         "float": "float 6s ease-in-out infinite",
+        "float-delayed": "float 6s ease-in-out 2s infinite",
         "pulse-soft": "pulseSoft 3s ease-in-out infinite",
+        "gradient-shift": "gradientShift 8s ease-in-out infinite",
       },
       keyframes: {
         fadeUp: {
@@ -49,6 +57,10 @@ const config: Config = {
         pulseSoft: {
           "0%, 100%": { opacity: "1" },
           "50%": { opacity: "0.7" },
+        },
+        gradientShift: {
+          "0%, 100%": { backgroundPosition: "0% 50%" },
+          "50%": { backgroundPosition: "100% 50%" },
         },
       },
     },

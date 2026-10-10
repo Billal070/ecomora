@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useLanguage } from "./LanguageProvider";
 import LanguageToggle from "./LanguageToggle";
 
@@ -19,7 +20,7 @@ export default function Footer() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
         <div className="flex flex-col md:flex-row items-center justify-between gap-8">
           <div className="flex flex-col items-center md:items-start gap-3">
-            <a href="#" className="flex items-center gap-2.5" aria-label="Ecomora home">
+            <Link href="/" className="flex items-center gap-2.5" aria-label="Ecomora home">
               <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
                 <rect width="32" height="32" rx="8" fill="#2563EB" />
                 <path
@@ -32,7 +33,7 @@ export default function Footer() {
                 <circle cx="24" cy="20" r="2" fill="#38BDF8" />
               </svg>
               <span className="text-lg font-bold text-white tracking-tight">Ecomora</span>
-            </a>
+            </Link>
             <p className="text-sm text-slate-400">{t.footer.tagline}</p>
           </div>
 

@@ -18,8 +18,10 @@ export default function HowItWorks() {
   ];
 
   return (
-    <section id="how-it-works" className="py-16 sm:py-20 lg:py-28 bg-surface">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section id="how-it-works" className="py-16 sm:py-20 lg:py-28 bg-surface relative overflow-hidden">
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] rounded-full bg-gradient-to-b from-pale/80 to-transparent blur-3xl" />
+
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-12 lg:mb-16">
           <p className="text-sm font-semibold text-primary uppercase tracking-wider mb-3">
             {t.howItWorks.eyebrow}
@@ -36,12 +38,12 @@ export default function HowItWorks() {
           {t.howItWorks.steps.map((step, i) => (
             <div
               key={i}
-              className="relative rounded-2xl border border-line bg-surface p-8 hover:shadow-lg hover:border-primary/20 transition-all duration-300"
+              className="relative rounded-2xl border border-line bg-gradient-to-b from-surface to-pale/30 p-8 shadow-card hover:shadow-card-hover hover:border-primary/20 hover:-translate-y-1 transition-all duration-300"
             >
-              <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-primary/10 text-primary mb-6">
+              <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-gradient-to-br from-primary/15 to-primary/5 text-primary mb-6">
                 {icons[i]}
               </div>
-              <div className="absolute top-8 right-8 text-5xl font-bold text-line select-none">
+              <div className="absolute top-8 right-8 text-5xl font-bold text-line/50 select-none">
                 {String(i + 1).padStart(2, "0")}
               </div>
               <h3 className="text-xl font-semibold text-navy mb-3">
