@@ -13,7 +13,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     <ToastProvider>
       <div className="min-h-screen bg-gradient-to-b from-[#BFDBFE]/50 via-pale to-surface">
         <PanelNav />
-        <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 pt-24 md:pt-28 pb-28 md:pb-16">
+        <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 pt-20 md:pt-24 pb-24 md:pb-12">
           {session ? <DemoBanner email={session.email} /> : null}
           {children}
         </main>

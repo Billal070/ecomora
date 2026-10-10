@@ -19,7 +19,7 @@ export default function RechargePage() {
     <div>
       <PageHeader eyebrow={r.eyebrow} title={r.title} subtitle={r.subtitle} />
 
-      <div className="rounded-[1.75rem] border border-white bg-white/90 shadow-card-elevated p-6 sm:p-8 backdrop-blur-sm relative overflow-hidden mb-5">
+      <div className="rounded-[1.75rem] border border-white bg-white/90 shadow-card-elevated p-5 sm:p-6 backdrop-blur-sm relative overflow-hidden mb-4">
         <div className="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
         <h2 className="text-base font-bold text-navy mb-4">{r.selectAsset}</h2>
         <div className="grid grid-cols-2 gap-3 mb-6" role="radiogroup" aria-label={r.selectAsset}>

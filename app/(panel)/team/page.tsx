@@ -118,7 +118,7 @@ export default function TeamPage() {
         />
       </div>
 
-      <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-navy via-[#16233f] to-[#1e3a8a] shadow-panel p-6 sm:p-8 mb-6">
+      <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-navy via-[#16233f] to-[#1e3a8a] shadow-panel p-5 sm:p-6 mb-5">
         <div className="absolute inset-0 dot-grid-light opacity-20 [mask-image:radial-gradient(ellipse_70%_70%_at_50%_20%,black,transparent)]" />
         <div className="absolute -top-16 -right-16 h-56 w-56 rounded-full bg-gradient-to-bl from-primary/40 to-transparent blur-3xl" />
         <div className="relative grid sm:grid-cols-2 gap-4">
@@ -131,11 +131,11 @@ export default function TeamPage() {
         {LEVELS.map((item, i) => (
           <div
             key={item.level}
-            className="relative overflow-hidden rounded-[1.5rem] border border-white bg-white/90 shadow-card-elevated p-5 sm:p-6 backdrop-blur-sm transition-all duration-300 hover:shadow-panel hover:-translate-y-1"
+            className="relative overflow-hidden rounded-[1.5rem] border border-white bg-white/90 shadow-card-elevated p-4 sm:p-5 backdrop-blur-sm transition-all duration-300 hover:shadow-panel hover:-translate-y-1"
           >
             <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
-            <div className="flex items-center justify-between mb-4">
-              <div className={`flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br ${levelTints[i]} text-white shadow-md`}>
+            <div className="flex items-center justify-between mb-3">
+              <div className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${levelTints[i]} text-white shadow-md`}>
                 <span className="text-lg font-extrabold">L{item.level}</span>
               </div>
               <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
@@ -145,7 +145,7 @@ export default function TeamPage() {
             <h3 className="text-base font-bold text-navy mb-3">
               {tt.level} {item.level}
             </h3>
-            <div className="space-y-2 mb-5">
+            <div className="space-y-2 mb-4">
               <div className="flex items-center justify-between rounded-xl bg-pale/70 px-3 py-2">
                 <span className="text-xs font-semibold text-slate">{tt.levelTeamSize}</span>
                 <span className="text-sm font-bold text-navy">—</span>

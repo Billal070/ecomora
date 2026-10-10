@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/components/LanguageProvider";
 import { PageHeader } from "@/components/panel/ui";
+import { useToast } from "@/components/panel/Toast";
+import { copyText } from "@/components/panel/copy";
 
 const menuIcons = {
   recharge: (
@@ -47,15 +49,18 @@ const menuIcons = {
 export default function ProfilePage() {
   const { t } = useLanguage();
   const router = useRouter();
+  const { push } = useToast();
   const p = t.panel.profile;
   const [confirming, setConfirming] = useState(false);
 
+  const inviteCode: string | null = null;
+
   const menu = [
-    { href: "/recharge", label: p.menuRecharge, icon: menuIcons.recharge, danger: false },
-    { href: "/withdraw", label: p.menuWithdraw, icon: menuIcons.withdraw, danger: false },
-    { href: "/records", label: p.menuRecords, icon: menuIcons.records, danger: false },
-    { href: "/bank-account", label: p.menuBank, icon: menuIcons.bank, danger: false },
-    { href: "/password", label: p.menuPassword, icon: menuIcons.password, danger: false },
+    { href: "/recharge", label: p.menuRecharge, icon: menuIcons.recharge },
+    { href: "/withdraw", label: p.menuWithdraw, icon: menuIcons.withdraw },
+    { href: "/records", label: p.menuRecords, icon: menuIcons.records },
+    { href: "/bank-account", label: p.menuBank, icon: menuIcons.bank },
+    { href: "/password", label: p.menuPassword, icon: menuIcons.password },
   ];
 
   const accountRows = [
@@ -65,63 +70,30 @@ export default function ProfilePage() {
     { label: p.mobile, value: null },
   ];
 
+  const handleInviteCopy = async () => {
+    if (!inviteCode) return;
+    const ok = await copyText(inviteCode);
+    push(ok ? t.panel.toast.copied : t.panel.toast.copyFailed, ok ? "success" : "error");
+  };
+
   return (
     <div>
       <PageHeader eyebrow={p.eyebrow} title={p.title} />
 
-      <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#1e3a8a] via-navy to-[#0b1120] shadow-panel p-6 sm:p-8 mb-6">
-        <div className="absolute inset-0 bg-gradient-to-tr from-primary/30 via-transparent to-secondary/25" />
-        <div className="absolute -top-20 -right-20 h-64 w-64 rounded-full bg-gradient-to-bl from-primary/50 to-transparent blur-3xl" />
-        <div className="relative">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-4 justify-between mb-6">
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-wider text-slate-300 mb-1">
-                {p.balance}
-              </p>
-              <p className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-                — <span className="text-lg font-bold text-secondary">USDT</span>
-              </p>
-            </div>
-            <Link
-              href="/recharge"
-              className="inline-flex items-center justify-center rounded-full bg-white px-7 py-3 text-sm font-bold text-navy shadow-pill hover:bg-pale transition-colors shrink-0"
-            >
-              {p.menuRecharge}
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-3 gap-3 pt-5 border-t border-white/10">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1">
-                {p.totalRecharge}
-              </p>
-              <p className="text-base sm:text-lg font-bold text-white">— USDT</p>
-            </div>
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1">
-                {p.totalWithdrawn}
-              </p>
-              <p className="text-base sm:text-lg font-bold text-white">— USDT</p>
-            </div>
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1">
-                {p.inviteCode}
-              </p>
-              <p className="text-base sm:text-lg font-bold text-white font-mono">—</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="rounded-[1.75rem] border border-white bg-white/90 shadow-card-elevated backdrop-blur-sm overflow-hidden mb-6">
-        <div className="px-5 sm:px-6 pt-5 pb-2">
+      <div className="rounded-[1.5rem] border border-white bg-white/90 shadow-card-elevated backdrop-blur-sm overflow-hidden mb-4">
+        <div className="flex items-center gap-3 px-4 sm:px-5 py-4 border-b border-line/60">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary to-secondary text-white shadow-md shadow-primary/25">
+            <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+            </svg>
+          </span>
           <h2 className="text-base font-bold text-navy">{p.accountTitle}</h2>
         </div>
         <dl>
           {accountRows.map((row, i) => (
             <div
               key={row.label}
-              className={`flex items-center justify-between px-5 sm:px-6 py-3.5 ${i > 0 ? "border-t border-line/60" : ""}`}
+              className={`flex items-center justify-between px-4 sm:px-5 py-2.5 ${i > 0 ? "border-t border-line/60" : ""}`}
             >
               <dt className="text-sm text-slate">{row.label}</dt>
               <dd className="text-sm font-semibold text-slate/60">
@@ -132,14 +104,72 @@ export default function ProfilePage() {
         </dl>
       </div>
 
-      <nav className="rounded-[1.75rem] border border-white bg-white/90 shadow-card-elevated backdrop-blur-sm overflow-hidden" aria-label={p.title}>
+      <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-[#1e3a8a] via-navy to-[#0b1120] shadow-panel p-5 sm:p-6 mb-4">
+        <div className="absolute inset-0 bg-gradient-to-tr from-primary/30 via-transparent to-secondary/25" />
+        <div className="absolute -top-20 -right-20 h-56 w-56 rounded-full bg-gradient-to-bl from-primary/50 to-transparent blur-3xl" />
+        <div className="relative">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 justify-between mb-5">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">
+                {p.balance}
+              </p>
+              <p className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+                — <span className="text-lg font-bold text-secondary">USDT</span>
+              </p>
+            </div>
+            <Link
+              href="/recharge"
+              className="inline-flex items-center justify-center rounded-full bg-white px-6 py-2.5 text-sm font-bold text-navy shadow-pill hover:bg-pale transition-colors shrink-0"
+            >
+              {p.menuRecharge}
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2.5 pt-4 border-t border-white/10">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1">
+                {p.totalRecharge}
+              </p>
+              <p className="text-sm sm:text-base font-bold text-white">— USDT</p>
+            </div>
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1">
+                {p.totalWithdrawn}
+              </p>
+              <p className="text-sm sm:text-base font-bold text-white">— USDT</p>
+            </div>
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1">
+                {p.inviteCode}
+              </p>
+              <p className="flex items-center gap-1.5 text-sm sm:text-base font-bold text-white font-mono">
+                —
+                <button
+                  type="button"
+                  onClick={handleInviteCopy}
+                  disabled={!inviteCode}
+                  title={t.panel.team.copy}
+                  aria-label={`${t.panel.team.copy} ${p.inviteCode}`}
+                  className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/10 text-white transition-all hover:bg-white/25 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white/10"
+                >
+                  <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25" />
+                  </svg>
+                </button>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <nav className="rounded-[1.5rem] border border-white bg-white/90 shadow-card-elevated backdrop-blur-sm overflow-hidden" aria-label={p.title}>
         {menu.map((item, i) => (
           <Link
             key={item.href}
             href={item.href}
-            className={`flex items-center gap-4 px-5 sm:px-6 py-4 transition-colors hover:bg-pale/60 ${i > 0 ? "border-t border-line/60" : ""}`}
+            className={`flex items-center gap-3.5 px-4 sm:px-5 py-3 transition-colors hover:bg-pale/60 ${i > 0 ? "border-t border-line/60" : ""}`}
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary/15 to-secondary/10 text-primary shrink-0">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary/15 to-secondary/10 text-primary shrink-0">
               {item.icon}
             </span>
             <span className="flex-1 text-[15px] font-semibold text-navy">{item.label}</span>
@@ -149,9 +179,9 @@ export default function ProfilePage() {
         <button
           type="button"
           onClick={() => setConfirming(true)}
-          className="flex w-full items-center gap-4 px-5 sm:px-6 py-4 transition-colors hover:bg-red-50 border-t border-line/60"
+          className="flex w-full items-center gap-3.5 px-4 sm:px-5 py-3 transition-colors hover:bg-red-50 border-t border-line/60"
         >
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-500/10 text-red-500 shrink-0">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-red-500/10 text-red-500 shrink-0">
             {menuIcons.logout}
           </span>
           <span className="flex-1 text-left text-[15px] font-semibold text-red-500">{p.menuLogout}</span>
@@ -168,14 +198,14 @@ export default function ProfilePage() {
           aria-label={p.logoutTitle}
         >
           <div
-            className="w-full max-w-sm rounded-[1.75rem] border border-white bg-surface shadow-panel p-6 sm:p-7 text-center animate-fade-up"
+            className="w-full max-w-sm rounded-[1.75rem] border border-white bg-surface shadow-panel p-6 text-center animate-fade-up"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-red-500/10 text-red-500">
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-red-500/10 text-red-500">
               {menuIcons.logout}
             </div>
             <h2 className="text-lg font-bold text-navy mb-1">{p.logoutTitle}</h2>
-            <p className="text-sm text-slate leading-relaxed mb-6">{p.logoutDesc}</p>
+            <p className="text-sm text-slate leading-relaxed mb-5">{p.logoutDesc}</p>
             <div className="grid grid-cols-2 gap-3">
               <button type="button" onClick={() => setConfirming(false)} className="btn-secondary">
                 {p.cancel}

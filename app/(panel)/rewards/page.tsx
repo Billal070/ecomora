@@ -11,7 +11,7 @@ export default function RewardsPage() {
     <div>
       <PageHeader eyebrow={r.eyebrow} title={r.title} subtitle={r.subtitle} />
 
-      <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-primary to-primary-dark shadow-panel p-6 sm:p-8 mb-5 text-white">
+      <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-primary to-primary-dark shadow-panel p-5 sm:p-6 mb-4 text-white">
         <div className="absolute -top-14 -right-14 h-52 w-52 rounded-full bg-white/15 blur-3xl" />
         <div className="absolute -bottom-16 -left-10 h-52 w-52 rounded-full bg-secondary/30 blur-3xl" />
         <div className="relative">

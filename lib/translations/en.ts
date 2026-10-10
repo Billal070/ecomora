@@ -136,7 +136,7 @@ const en = {
       inviteTitle: "Invite Friends",
       inviteDesc: "Share your referral link from the Team page and grow together.",
       inviteButton: "Go to Team",
-      rewardsTitle: "Daily Rewards",
+      rewardsTitle: "Rewards Hub",
       rewardsDesc: "Check in on the Rewards page for upcoming daily benefits.",
       rewardsButton: "View Rewards",
       plansTitle: "Investment Plans",

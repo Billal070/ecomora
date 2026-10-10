@@ -138,7 +138,7 @@ const bn: Translations = {
       inviteTitle: "বন্ধুদের আমন্ত্রণ জানান",
       inviteDesc: "টিম পেজ থেকে আপনার রেফারেল লিংক শেয়ার করুন এবং একসাথে এগিয়ে যান।",
       inviteButton: "টিমে যান",
-      rewardsTitle: "দৈনিক রিওয়ার্ড",
+      rewardsTitle: "রিওয়ার্ড হাব",
       rewardsDesc: "আসন্ন দৈনিক সুবিধার জন্য রিওয়ার্ড পেজ দেখুন।",
       rewardsButton: "রিওয়ার্ড দেখুন",
       plansTitle: "ইনভেস্টমেন্ট প্ল্যান",
