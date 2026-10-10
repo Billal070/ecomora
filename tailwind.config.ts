@@ -26,7 +26,8 @@ const config: Config = {
       boxShadow: {
         "card": "0 1px 3px 0 rgb(0 0 0 / 0.04), 0 1px 2px -1px rgb(0 0 0 / 0.04)",
         "card-hover": "0 10px 25px -3px rgb(37 99 235 / 0.1), 0 4px 6px -4px rgb(37 99 235 / 0.05)",
-        "card-elevated": "0 20px 40px -12px rgb(37 99 235 / 0.15)",
+        "card-elevated": "0 20px 50px -12px rgb(37 99 235 / 0.12), 0 8px 16px -8px rgb(0 0 0 / 0.04)",
+        "auth": "0 25px 60px -15px rgb(37 99 235 / 0.15), 0 12px 24px -12px rgb(0 0 0 / 0.05)",
       },
       animation: {
         "fade-up": "fadeUp 0.6s ease-out forwards",
