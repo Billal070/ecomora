@@ -37,30 +37,30 @@ const en = {
     ],
   },
   features: {
-    eyebrow: "What We Offer",
-    title: "Platform Features",
+    eyebrow: "WHY ECOMORA",
+    title: "Built for a Clearer Business Experience",
     subtitle:
-      "Ecomora is being built with a focus on clarity, accessibility, and a structured user experience.",
+      "Explore a thoughtfully organised platform designed to make business opportunities, account activity, and essential information easier to navigate.",
     items: [
       {
-        title: "Bilingual Experience",
+        title: "Account Protection",
         description:
-          "The platform supports both English and Bengali, making it accessible to a wider audience across regions.",
+          "Privacy-conscious design and carefully managed account access help establish a more responsible platform experience.",
       },
       {
-        title: "Clear Activity Records",
+        title: "Transparent Activity",
         description:
-          "Track your account activity and review your history in a structured, easy-to-understand format.",
+          "Keep account activity organised with accessible transaction records and clear status updates.",
       },
       {
-        title: "Structured Platform",
+        title: "Help When You Need It",
         description:
-          "A well-organized interface designed to help you navigate information without confusion or clutter.",
+          "Find relevant guidance and support information through a clearly organised help experience.",
       },
       {
-        title: "Relevant Information",
+        title: "Insights at a Glance",
         description:
-          "Access platform updates and details that help you stay informed about available opportunities.",
+          "Explore activity summaries and organised information designed to make account records easier to understand.",
       },
     ],
   },
@@ -114,7 +114,18 @@ const en = {
     button: "Get Started Today",
   },
   footer: {
-    tagline: "A clearer view of business opportunities.",
+    description:
+      "Ecomora brings a fresh, organised approach to exploring ecommerce business opportunities and understanding your platform activity.",
+    exploreHeading: "Explore Ecomora",
+    about: "About Us",
+    howItWorks: "How It Works",
+    features: "Platform Features",
+    faq: "Frequently Asked Questions",
+    getStarted: "Get Started",
+    supportHeading: "Support",
+    help: "Help & Support",
+    contact: "Contact Information",
+    contactSoon: "Contact details coming soon",
     rights: "All rights reserved.",
     language: "Language",
   },
