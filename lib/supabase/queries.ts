@@ -27,6 +27,9 @@ export interface TeamLevelStat {
 
 export interface TeamMember {
   member_id: string;
+  // Present only after migration 004 is applied; otherwise undefined and the
+  // UI falls back to the previous identifier display.
+  member_no?: number | string | null;
   display_name: string | null;
   joined_at: string;
   commission_total: number | string;
@@ -69,6 +72,28 @@ export async function fetchSettledLedger(supabase: SupabaseClient): Promise<Ledg
     .order("created_at", { ascending: false });
   if (error) throw error;
   return (data ?? []) as LedgerEntry[];
+}
+
+// Best-effort numeric member number (migration 004). Returns null when the
+// user is signed out OR when the column does not exist yet remotely, so the
+// app keeps working against the currently deployed schema.
+export async function fetchMyMemberNo(supabase: SupabaseClient): Promise<number | null> {
+  try {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) return null;
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("member_no")
+      .eq("id", user.id)
+      .maybeSingle();
+    if (error) return null;
+    const n = Number((data as { member_no?: unknown } | null)?.member_no);
+    return Number.isFinite(n) && n > 0 ? n : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function fetchTeamOverview(supabase: SupabaseClient): Promise<TeamLevelStat[]> {

@@ -114,7 +114,7 @@ export default function ProfilePage() {
               {p.userName}: {account.name ?? p.notAvailable}
             </span>
             <span className="block text-xs text-slate font-mono mt-0.5">
-              {p.userId} · {p.notAvailable}
+              {p.userId} · {account.memberNo ?? p.notAvailable}
             </span>
           </span>
         </div>

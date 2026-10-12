@@ -50,9 +50,19 @@ In the Supabase Dashboard open the **SQL Editor** and run the files from
    (`full_name` signup metadata) into `profiles.display_name` for new
    sign-ups. Only replaces one function; safe on databases where 001/002
    are already applied, and existing profiles are left untouched.
+4. **`004_profile_member_no.sql`** — adds a stable numeric `member_no`
+   (sequence from 100000, so always 6+ digits) with automatic backfill,
+   locks it against client edits, and extends the team-members function to
+   return it. Existing rows keep all their data; only the new column is set.
+5. **`005_referral_code_format.sql`** — new sign-ups get name-based codes
+   (`JS482619` style, `EC######` fallback when no usable name). Only
+   replaces functions; every previously issued code keeps working and no
+   referral relationships change.
 
-Both files are safe on a fresh project (`IF NOT EXISTS` / `DROP ... IF
-EXISTS` guards) and touch nothing outside the listed tables and functions.
+All files are safe on a fresh project (`IF NOT EXISTS` / `DROP ... IF
+EXISTS` guards) and safe to apply in order on a database where earlier
+migrations already ran. They touch nothing outside the listed tables,
+functions, and triggers.
 
 ## 5. Recommended Auth settings
 

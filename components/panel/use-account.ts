@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
-import { fetchMyProfile, fetchSettledLedger, toNumber } from "@/lib/supabase/queries";
+import { fetchMyMemberNo, fetchMyProfile, fetchSettledLedger, toNumber } from "@/lib/supabase/queries";
 
 export interface AccountSummary {
   name: string | null;
+  memberNo: number | null;
   email: string | null;
   mobile: string | null;
   code: string | null;
@@ -24,6 +25,7 @@ export interface AccountSummary {
 export function useAccountSummary(): AccountSummary {
   const [state, setState] = useState<Omit<AccountSummary, "loading" | "loaded" | "error">>({
     name: null,
+    memberNo: null,
     email: null,
     mobile: null,
     code: null,
@@ -46,9 +48,10 @@ export function useAccountSummary(): AccountSummary {
           data: { user },
         } = await supabase.auth.getUser();
         if (!user || cancelled) return;
-        const [{ profile }, entries] = await Promise.all([
+        const [{ profile }, entries, memberNo] = await Promise.all([
           fetchMyProfile(supabase),
           fetchSettledLedger(supabase),
+          fetchMyMemberNo(supabase),
         ]);
         if (cancelled) return;
         const settled = entries.filter((e) => e.status === "settled");
@@ -58,6 +61,7 @@ export function useAccountSummary(): AccountSummary {
         if (!cancelled) setLoaded(true);
         setState({
           name: profile?.display_name ?? null,
+          memberNo,
           email: user.email ?? profile?.email ?? null,
           mobile: profile?.mobile ?? null,
           code: profile?.referral_code ?? null,

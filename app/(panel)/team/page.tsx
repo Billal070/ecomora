@@ -34,10 +34,10 @@ function CopyRow({
   const hasValue = value !== null;
 
   return (
-    <div className="rounded-2xl border border-line/70 bg-white p-4">
+    <div className="rounded-2xl border border-line/60 bg-white p-4 shadow-card">
       <p className="text-xs font-bold uppercase tracking-wider text-slate mb-2">{label}</p>
       <div className="flex items-center gap-3">
-        <p className={`flex-1 truncate font-mono text-sm font-semibold ${hasValue ? "text-navy" : "text-slate/60"}`}>
+        <p className={`flex-1 min-w-0 truncate font-mono text-sm font-semibold ${hasValue ? "text-navy" : "text-slate/60"}`}>
           {hasValue ? value : t.panel.team.noData}
         </p>
         <button
@@ -46,7 +46,7 @@ function CopyRow({
           disabled={!hasValue}
           title={t.panel.team.copy}
           aria-label={`${t.panel.team.copy} ${label}`}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-all hover:bg-primary hover:text-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-primary/10 disabled:hover:text-primary"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary-dark text-white shadow-md shadow-primary/25 transition-all hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:brightness-100"
         >
           <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25" />
@@ -208,10 +208,10 @@ export default function TeamPage() {
         />
       </div>
 
-      <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-navy via-[#16233f] to-[#1e3a8a] shadow-panel p-5 sm:p-6 mb-5">
-        <div className="absolute inset-0 dot-grid-light opacity-20 [mask-image:radial-gradient(ellipse_70%_70%_at_50%_20%,black,transparent)]" />
-        <div className="absolute -top-16 -right-16 h-56 w-56 rounded-full bg-gradient-to-bl from-primary/40 to-transparent blur-3xl" />
-        <div className="relative grid sm:grid-cols-2 gap-4">
+      <div className="relative overflow-hidden rounded-[1.75rem] border border-white bg-gradient-to-br from-[#DBEAFE]/80 via-pale to-white shadow-card-elevated p-4 sm:p-5 mb-5">
+        <div className="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
+        <div className="absolute -top-20 -right-20 h-56 w-56 rounded-full bg-gradient-to-bl from-primary/15 to-transparent blur-3xl" />
+        <div className="relative grid sm:grid-cols-2 gap-3.5">
           <CopyRow label={tt.inviteCode} value={code} onCopy={() => handleCopy(code)} />
           <CopyRow label={tt.referralLink} value={link} onCopy={() => handleCopy(link)} />
         </div>
@@ -331,7 +331,9 @@ export default function TeamPage() {
                     {modalMembers.map((member) => (
                       <tr key={member.member_id} className="border-t border-line/70">
                         <td className="py-3 pr-3 font-mono font-semibold text-navy">
-                          {member.member_id.slice(0, 8)}…
+                          {member.member_no != null && Number.isFinite(Number(member.member_no))
+                            ? String(member.member_no)
+                            : `${member.member_id.slice(0, 8)}…`}
                         </td>
                         <td className="py-3 pr-3 text-navy">
                           {member.display_name ?? "—"}
