@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useLanguage } from "@/components/LanguageProvider";
 import { useAccountSummary } from "@/components/panel/use-account";
+import { AmountSkeleton } from "@/components/panel/ui";
 import { formatUSDT } from "@/lib/supabase/queries";
 
 const quickIcons = {
@@ -82,10 +83,12 @@ export default function PanelHomePage() {
             {h.balanceLabel}
           </p>
           <p className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-            {account.balance === null ? (
+            {account.loading && !account.error ? (
+              <AmountSkeleton dark />
+            ) : account.error || !account.loaded ? (
               <>— <span className="text-lg sm:text-xl font-bold text-secondary">USDT</span></>
             ) : (
-              <>{formatUSDT(account.balance)}</>
+              <>{formatUSDT(account.balance ?? 0)}</>
             )}
           </p>
           <p className="mt-3 text-[13px] text-slate-300/90 max-w-md leading-relaxed">{h.balanceHint}</p>

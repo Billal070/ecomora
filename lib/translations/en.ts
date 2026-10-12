@@ -130,9 +130,13 @@ const en = {
       fullName: "Full Name",
       fullNamePlaceholder: "Enter your full name",
       nameRequired: "Please enter your full name.",
+      countryCode: "Country code",
+      searchCountry: "Search country…",
+      invalidPhone: "Please enter a valid phone number.",
     },
     common: {
       loadError: "Couldn't load your data. Please refresh and try again.",
+      loading: "Loading…",
     },
     comingSoon: "Coming Soon",
     comingSoonDesc:

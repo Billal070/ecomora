@@ -70,6 +70,8 @@ export default function TeamPage() {
   const [members, setMembers] = useState<Record<number, TeamMember[]>>({});
   const [membersLoading, setMembersLoading] = useState(false);
   const [membersError, setMembersError] = useState(false);
+  const [statsLoaded, setStatsLoaded] = useState(false);
+  const [statsFetching, setStatsFetching] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -88,8 +90,10 @@ export default function TeamPage() {
           }
         }
         try {
+          if (!cancelled) setStatsFetching(true);
           const overview = await fetchTeamOverview(supabase);
           if (cancelled) return;
+          setStatsLoaded(true);
           const mapped: Record<number, { count: number; commission: number }> = {};
           for (const row of overview) {
             mapped[row.level] = {
@@ -100,6 +104,8 @@ export default function TeamPage() {
           setStats(mapped);
         } catch {
           if (!cancelled) setStatsError(true);
+        } finally {
+          if (!cancelled) setStatsFetching(false);
         }
       } catch {
         if (!cancelled) setStatsError(true);
@@ -175,8 +181,13 @@ export default function TeamPage() {
             </svg>
           }
           label={tt.teamSize}
-          value={stats[1] ? String(stats[1].count + (stats[2]?.count ?? 0) + (stats[3]?.count ?? 0)) : "—"}
+          value={
+            statsLoaded && !statsError
+              ? String((stats[1]?.count ?? 0) + (stats[2]?.count ?? 0) + (stats[3]?.count ?? 0))
+              : "—"
+          }
           tint="from-primary to-primary-dark shadow-primary/30"
+          loading={statsFetching && !statsError}
         />
         <SummaryCard
           icon={
@@ -186,13 +197,14 @@ export default function TeamPage() {
           }
           label={tt.commission}
           value={
-            stats[1]
+            statsLoaded && !statsError
               ? formatUSDT(
                   (stats[1]?.commission ?? 0) + (stats[2]?.commission ?? 0) + (stats[3]?.commission ?? 0)
                 )
               : "— USDT"
           }
           tint="from-accent to-accent/70 shadow-accent/30"
+          loading={statsFetching && !statsError}
         />
       </div>
 
@@ -228,12 +240,14 @@ export default function TeamPage() {
               <div className="space-y-2 mb-4">
                 <div className="flex items-center justify-between rounded-xl bg-pale/70 px-3 py-2">
                   <span className="text-xs font-semibold text-slate">{tt.levelTeamSize}</span>
-                  <span className="text-sm font-bold text-navy">{stat ? stat.count : "—"}</span>
+                  <span className="text-sm font-bold text-navy">
+                    {statsLoaded && !statsError ? stat?.count ?? 0 : "—"}
+                  </span>
                 </div>
                 <div className="flex items-center justify-between rounded-xl bg-pale/70 px-3 py-2">
                   <span className="text-xs font-semibold text-slate">{tt.levelCommission}</span>
                   <span className="text-sm font-bold text-navy">
-                    {stat ? formatUSDT(stat.commission) : "— USDT"}
+                    {statsLoaded && !statsError ? formatUSDT(stat?.commission ?? 0) : "— USDT"}
                   </span>
                 </div>
               </div>

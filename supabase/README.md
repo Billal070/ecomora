@@ -89,7 +89,26 @@ admin, run in the SQL Editor after confirming their user id
 insert into public.admins (user_id) values ('<user-uuid-here>');
 ```
 
-## 8. What is intentionally NOT here yet
+## 8. Staying signed in (sessions & cookies)
+
+- Sessions persist via first-party `sb-<project>-auth-token` cookies
+  (`Path=/`, `SameSite=Lax`, ~30-day lifetime, `Secure` on HTTPS).
+  Closing and reopening the browser keeps you signed in; only explicit
+  logout or refresh-token expiry ends the session.
+- Every request passes through `middleware.ts`, which refreshes an
+  expiring access token automatically. No action needed for this.
+- Verify in DevTools → Application → Cookies: the auth-token cookie must
+  show an **Expires** date (~30 days out), not "Session".
+- If logouts still happen, check in order:
+  1. `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` are set
+     (locally in `.env.local`, on Vercel in Project → Settings →
+     Environment Variables, then **redeploy** — values bake in at build).
+  2. Supabase project is not paused (Dashboard status green).
+  3. Browser isn't clearing site data on exit, and only one tab refreshes
+     at a time (parallel refresh races can invalidate rotated tokens).
+  4. Dashboard → Auth → session settings are at defaults.
+
+## 9. What is intentionally NOT here yet
 
 - Investment plan prices, durations, returns, referral-rate automation,
   withdrawal processing, payment verification, balance crediting.

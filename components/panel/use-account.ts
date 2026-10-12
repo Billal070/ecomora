@@ -14,6 +14,7 @@ export interface AccountSummary {
   totalRecharge: number | null;
   totalWithdrawn: number | null;
   loading: boolean;
+  loaded: boolean;
   error: boolean;
 }
 
@@ -21,7 +22,7 @@ export interface AccountSummary {
 // stays null (placeholder UI) otherwise. Displayed sums are plain totals of
 // stored settled ledger rows — no earning logic of any kind.
 export function useAccountSummary(): AccountSummary {
-  const [state, setState] = useState<Omit<AccountSummary, "loading" | "error">>({
+  const [state, setState] = useState<Omit<AccountSummary, "loading" | "loaded" | "error">>({
     name: null,
     email: null,
     mobile: null,
@@ -32,6 +33,7 @@ export function useAccountSummary(): AccountSummary {
     totalWithdrawn: null,
   });
   const [loading, setLoading] = useState(true);
+  const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState(false);
 
   useEffect(() => {
@@ -53,6 +55,7 @@ export function useAccountSummary(): AccountSummary {
         const sum = (kind: string) =>
           settled.filter((e) => e.kind === kind).reduce((acc, e) => acc + toNumber(e.amount), 0);
         const balance = settled.reduce((acc, e) => acc + toNumber(e.amount), 0);
+        if (!cancelled) setLoaded(true);
         setState({
           name: profile?.display_name ?? null,
           email: user.email ?? profile?.email ?? null,
@@ -75,5 +78,5 @@ export function useAccountSummary(): AccountSummary {
     };
   }, []);
 
-  return { ...state, loading, error };
+  return { ...state, loading, loaded, error };
 }

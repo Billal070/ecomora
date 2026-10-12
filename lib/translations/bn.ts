@@ -132,9 +132,13 @@ const bn: Translations = {
       fullName: "পুরো নাম",
       fullNamePlaceholder: "আপনার পুরো নাম লিখুন",
       nameRequired: "অনুগ্রহ করে আপনার পুরো নাম লিখুন।",
+      countryCode: "দেশের কোড",
+      searchCountry: "দেশ খুঁজুন…",
+      invalidPhone: "সঠিক ফোন নম্বর দিন।",
     },
     common: {
       loadError: "আপনার ডেটা লোড করা যায়নি। রিফ্রেশ করে আবার চেষ্টা করুন।",
+      loading: "লোড হচ্ছে…",
     },
     comingSoon: "শীঘ্রই আসছে",
     comingSoonDesc:

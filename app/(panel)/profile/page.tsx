@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/components/LanguageProvider";
-import { PageHeader, DataError } from "@/components/panel/ui";
+import { PageHeader, DataError, AmountSkeleton } from "@/components/panel/ui";
 import { useToast } from "@/components/panel/Toast";
 import { copyText } from "@/components/panel/copy";
 import { useAccountSummary } from "@/components/panel/use-account";
@@ -146,10 +146,12 @@ export default function ProfilePage() {
                 {p.balance}
               </p>
               <p className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-                {account.balance === null ? (
+                {account.loading && !account.error ? (
+                  <AmountSkeleton dark />
+                ) : account.error || !account.loaded ? (
                   <>— <span className="text-lg font-bold text-secondary">USDT</span></>
                 ) : (
-                  <>{formatUSDT(account.balance)}</>
+                  <>{formatUSDT(account.balance ?? 0)}</>
                 )}
               </p>
             </div>
@@ -167,7 +169,13 @@ export default function ProfilePage() {
                 {p.totalRecharge}
               </p>
               <p className="text-sm sm:text-base font-bold text-white">
-                {account.totalRecharge === null ? "— USDT" : formatUSDT(account.totalRecharge)}
+                {account.loading && !account.error ? (
+                  <span className="inline-block h-5 w-20 rounded bg-white/15 animate-pulse" aria-hidden="true" />
+                ) : account.error || !account.loaded ? (
+                  "— USDT"
+                ) : (
+                  formatUSDT(account.totalRecharge ?? 0)
+                )}
               </p>
             </div>
             <div>
@@ -175,7 +183,13 @@ export default function ProfilePage() {
                 {p.totalWithdrawn}
               </p>
               <p className="text-sm sm:text-base font-bold text-white">
-                {account.totalWithdrawn === null ? "— USDT" : formatUSDT(account.totalWithdrawn)}
+                {account.loading && !account.error ? (
+                  <span className="inline-block h-5 w-20 rounded bg-white/15 animate-pulse" aria-hidden="true" />
+                ) : account.error || !account.loaded ? (
+                  "— USDT"
+                ) : (
+                  formatUSDT(account.totalWithdrawn ?? 0)
+                )}
               </p>
             </div>
             <div>

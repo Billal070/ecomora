@@ -88,18 +88,34 @@ export function DataError() {
   );
 }
 
+export function AmountSkeleton({ dark = false }: { dark?: boolean }) {
+  const { t } = useLanguage();
+  return (
+    <span role="status" aria-label={t.panel.common.loading}>
+      <span
+        aria-hidden="true"
+        className={`inline-block h-7 w-28 rounded-lg animate-pulse ${
+          dark ? "bg-white/15" : "bg-line/60"
+        }`}
+      />
+    </span>
+  );
+}
+
 export function SummaryCard({
   icon,
   label,
   value,
   sub,
   tint,
+  loading = false,
 }: {
   icon: ReactNode;
   label: string;
   value: string;
   sub?: string;
   tint: string;
+  loading?: boolean;
 }) {
   return (
     <div className="relative overflow-hidden rounded-[1.5rem] border border-white bg-white/90 shadow-card-elevated p-4 sm:p-5 backdrop-blur-sm">
@@ -108,7 +124,11 @@ export function SummaryCard({
         {icon}
       </div>
       <p className="text-xs font-bold uppercase tracking-wider text-slate mb-1">{label}</p>
-      <p className="text-lg sm:text-xl font-bold text-navy">{value}</p>
+      {loading ? (
+        <AmountSkeleton />
+      ) : (
+        <p className="text-lg sm:text-xl font-bold text-navy">{value}</p>
+      )}
       {sub ? <p className="mt-1 text-xs text-slate">{sub}</p> : null}
     </div>
   );

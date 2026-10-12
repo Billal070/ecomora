@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/components/LanguageProvider";
-import { PageHeader, EmptyState, SummaryCard } from "@/components/panel/ui";
+import { PageHeader, EmptyState, SummaryCard, DataError } from "@/components/panel/ui";
 import { useToast } from "@/components/panel/Toast";
+import { formatUSDT } from "@/lib/supabase/queries";
 
 interface FutureTask {
   id: string;
@@ -59,10 +60,56 @@ export default function TasksPage() {
   const { t } = useLanguage();
   const tt = t.panel.tasks;
   const [tab, setTab] = useState<"tasks" | "plans">("tasks");
+  const [income, setIncome] = useState<{ total: number; today: number } | null>(null);
+  const [incomeLoaded, setIncomeLoaded] = useState(false);
+  const [incomeLoading, setIncomeLoading] = useState(false);
+  const [incomeError, setIncomeError] = useState(false);
+
+  // Plain totals of stored settled income rows (earning/commission/reward).
+  // No rates, formulas, or projections of any kind.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const { createClient, isSupabaseConfigured } = await import("@/lib/supabase/client");
+        if (!isSupabaseConfigured()) return;
+        if (!cancelled) setIncomeLoading(true);
+        const { fetchSettledLedger, toNumber } = await import("@/lib/supabase/queries");
+        const rows = await fetchSettledLedger(createClient());
+        if (cancelled) return;
+        const credits = rows.filter(
+          (e) => e.status === "settled" && ["earning", "commission", "reward"].includes(e.kind)
+        );
+        const now = new Date();
+        const today = credits.filter((e) => {
+          const d = new Date(e.created_at);
+          return (
+            d.getFullYear() === now.getFullYear() &&
+            d.getMonth() === now.getMonth() &&
+            d.getDate() === now.getDate()
+          );
+        });
+        setIncome({
+          total: credits.reduce((acc, e) => acc + toNumber(e.amount), 0),
+          today: today.reduce((acc, e) => acc + toNumber(e.amount), 0),
+        });
+        setIncomeLoaded(true);
+      } catch {
+        if (!cancelled) setIncomeError(true);
+      } finally {
+        if (!cancelled) setIncomeLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   return (
     <div>
       <PageHeader eyebrow={tt.title} title={tt.title} subtitle={tt.subtitle} />
+
+      {incomeError ? <DataError /> : null}
 
       <div className="grid sm:grid-cols-2 gap-4 mb-6">
         <SummaryCard
@@ -72,8 +119,9 @@ export default function TasksPage() {
             </svg>
           }
           label={tt.totalIncome}
-          value="— USDT"
+          value={incomeLoaded && !incomeError ? formatUSDT(income?.total ?? 0) : "— USDT"}
           tint="from-primary to-primary-dark shadow-primary/30"
+          loading={incomeLoading && !incomeError}
         />
         <SummaryCard
           icon={
@@ -82,8 +130,9 @@ export default function TasksPage() {
             </svg>
           }
           label={tt.todayEarnings}
-          value="— USDT"
+          value={incomeLoaded && !incomeError ? formatUSDT(income?.today ?? 0) : "— USDT"}
           tint="from-accent to-accent/70 shadow-accent/30"
+          loading={incomeLoading && !incomeError}
         />
       </div>
 

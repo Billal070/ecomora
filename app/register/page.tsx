@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/components/LanguageProvider";
+import CountryCodeSelect from "@/components/CountryCodeSelect";
+import { isValidPhoneNumber, toInternationalNumber } from "@/lib/country-codes";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -11,6 +13,7 @@ export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
+  const [countryDial, setCountryDial] = useState("880");
   const [mobile, setMobile] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -38,6 +41,10 @@ export default function RegisterPage() {
       setError(t.panel.auth.nameRequired);
       return;
     }
+    if (!isValidPhoneNumber(countryDial, mobile)) {
+      setError(t.panel.auth.invalidPhone);
+      return;
+    }
     if (password !== confirmPassword) {
       setError(t.panel.auth.mismatch);
       return;
@@ -54,12 +61,22 @@ export default function RegisterPage() {
         email,
         password,
         options: {
-          data: { full_name: fullName.trim(), mobile: mobile.trim() },
+          data: {
+            full_name: fullName.trim(),
+            mobile: toInternationalNumber(countryDial, mobile),
+          },
           emailRedirectTo: `${window.location.origin}/auth/callback`,
         },
       });
       if (error) {
-        setError(error.message);
+        // Network failures surface as raw browser text — show the translated
+        // generic message instead. Backend validation messages pass through.
+        const message = error.message ?? "";
+        setError(
+          /failed to fetch|network error|load failed/i.test(message)
+            ? t.panel.auth.failed
+            : message || t.panel.auth.failed
+        );
         return;
       }
       if (data.session) {
@@ -147,20 +164,29 @@ export default function RegisterPage() {
               />
             </div>
 
-            <div className="relative">
-              <svg className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate/50" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" />
-              </svg>
-              <input
-                type="tel"
-                value={mobile}
-                onChange={(e) => setMobile(e.target.value)}
-                required
-                autoComplete="tel"
-                className="form-input-icon"
-                placeholder="+880 1XXX-XXXXXX"
-                aria-label="Mobile number"
+            <div className="flex gap-2.5">
+              <CountryCodeSelect
+                value={countryDial}
+                onChange={setCountryDial}
+                label={t.panel.auth.countryCode}
+                searchPlaceholder={t.panel.auth.searchCountry}
               />
+              <div className="relative flex-1 min-w-0">
+                <svg className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate/50" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" />
+                </svg>
+                <input
+                  type="tel"
+                  value={mobile}
+                  onChange={(e) => setMobile(e.target.value)}
+                  required
+                  autoComplete="tel"
+                  inputMode="tel"
+                  className="form-input-icon"
+                  placeholder="1XXX-XXXXXX"
+                  aria-label="Mobile number"
+                />
+              </div>
             </div>
 
             <div className="relative">

@@ -33,6 +33,28 @@ export default function LoginPage() {
     };
   }, []);
 
+  // Already signed in (e.g. returning visit with a live session)? Skip the form.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const { createClient, isSupabaseConfigured } = await import("@/lib/supabase/client");
+        if (!isSupabaseConfigured()) return;
+        const {
+          data: { session },
+        } = await createClient().auth.getSession();
+        if (!cancelled && session) {
+          router.replace("/home");
+        }
+      } catch {
+        // Stay on the login form when the session cannot be confirmed.
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
+
   async function attemptDemoLogin(): Promise<{ ok: boolean; error: string | null }> {
     // DEMO-AUTH: temporary dev-only fallback. The API rejects (403) in
     // production, so demo credentials can never sign in there.
@@ -64,9 +86,16 @@ export default function LoginPage() {
         const supabase = createClient();
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (!error) {
-          router.push("/home");
-          router.refresh();
-          return;
+          // Confirm the session is persisted before leaving, so navigation,
+          // refreshes, and browser restarts all see the same session.
+          const {
+            data: { session },
+          } = await supabase.auth.getSession();
+          if (session) {
+            router.push("/home");
+            router.refresh();
+            return;
+          }
         }
         // 2. Development-only demo fallback so panel UI testing still works
         //    locally when Supabase rejects the credentials.
@@ -78,7 +107,7 @@ export default function LoginPage() {
             return;
           }
         }
-        setError(error.message);
+        setError(error?.message ?? t.panel.auth.failed);
         return;
       }
       // 3. No Supabase backend: demo only (dev) or an honest notice.
