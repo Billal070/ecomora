@@ -9,6 +9,7 @@ export default function RegisterPage() {
   const router = useRouter();
   const { t } = useLanguage();
   const [showPassword, setShowPassword] = useState(false);
+  const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [mobile, setMobile] = useState("");
   const [password, setPassword] = useState("");
@@ -33,6 +34,10 @@ export default function RegisterPage() {
     e.preventDefault();
     setError(null);
     setNotice(null);
+    if (!fullName.trim()) {
+      setError(t.panel.auth.nameRequired);
+      return;
+    }
     if (password !== confirmPassword) {
       setError(t.panel.auth.mismatch);
       return;
@@ -49,7 +54,7 @@ export default function RegisterPage() {
         email,
         password,
         options: {
-          data: { mobile: mobile.trim() },
+          data: { full_name: fullName.trim(), mobile: mobile.trim() },
           emailRedirectTo: `${window.location.origin}/auth/callback`,
         },
       });
@@ -111,6 +116,21 @@ export default function RegisterPage() {
                 {notice}
               </p>
             ) : null}
+            <div className="relative">
+              <svg className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate/50" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+              </svg>
+              <input
+                type="text"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                autoComplete="name"
+                className="form-input-icon"
+                placeholder={t.panel.auth.fullNamePlaceholder}
+                aria-label={t.panel.auth.fullName}
+              />
+            </div>
+
             <div className="relative">
               <svg className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate/50" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />

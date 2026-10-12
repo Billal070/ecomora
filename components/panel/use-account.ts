@@ -5,6 +5,7 @@ import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { fetchMyProfile, fetchSettledLedger, toNumber } from "@/lib/supabase/queries";
 
 export interface AccountSummary {
+  name: string | null;
   email: string | null;
   mobile: string | null;
   code: string | null;
@@ -21,6 +22,7 @@ export interface AccountSummary {
 // stored settled ledger rows — no earning logic of any kind.
 export function useAccountSummary(): AccountSummary {
   const [state, setState] = useState<Omit<AccountSummary, "loading" | "error">>({
+    name: null,
     email: null,
     mobile: null,
     code: null,
@@ -52,6 +54,7 @@ export function useAccountSummary(): AccountSummary {
           settled.filter((e) => e.kind === kind).reduce((acc, e) => acc + toNumber(e.amount), 0);
         const balance = settled.reduce((acc, e) => acc + toNumber(e.amount), 0);
         setState({
+          name: profile?.display_name ?? null,
           email: user.email ?? profile?.email ?? null,
           mobile: profile?.mobile ?? null,
           code: profile?.referral_code ?? null,

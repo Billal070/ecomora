@@ -127,6 +127,9 @@ const en = {
         "Account created. Please check your email to confirm it, then sign in.",
       mismatch: "Passwords do not match.",
       failed: "Something went wrong. Please try again.",
+      fullName: "Full Name",
+      fullNamePlaceholder: "Enter your full name",
+      nameRequired: "Please enter your full name.",
     },
     common: {
       loadError: "Couldn't load your data. Please refresh and try again.",

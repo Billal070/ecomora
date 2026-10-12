@@ -110,8 +110,8 @@ export default function ProfilePage() {
             </svg>
           </span>
           <span className="flex-1 min-w-0">
-            <span className="block text-[15px] font-bold text-navy leading-tight">
-              {p.userName}: {p.notAvailable}
+            <span className="block text-[15px] font-bold text-navy leading-tight truncate">
+              {p.userName}: {account.name ?? p.notAvailable}
             </span>
             <span className="block text-xs text-slate font-mono mt-0.5">
               {p.userId} · {p.notAvailable}

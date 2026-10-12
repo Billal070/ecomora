@@ -46,6 +46,10 @@ In the Supabase Dashboard open the **SQL Editor** and run the files from
 2. **`002_rls_policies.sql`** — Row Level Security + grants. No client can
    read another user's private rows, and financial records are never
    client-writable.
+3. **`003_profile_display_name.sql`** — stores the registration Full Name
+   (`full_name` signup metadata) into `profiles.display_name` for new
+   sign-ups. Only replaces one function; safe on databases where 001/002
+   are already applied, and existing profiles are left untouched.
 
 Both files are safe on a fresh project (`IF NOT EXISTS` / `DROP ... IF
 EXISTS` guards) and touch nothing outside the listed tables and functions.
