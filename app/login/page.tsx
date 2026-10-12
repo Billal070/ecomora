@@ -3,9 +3,11 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useLanguage } from "@/components/LanguageProvider";
 
 export default function LoginPage() {
   const router = useRouter();
+  const { t } = useLanguage();
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -31,24 +33,68 @@ export default function LoginPage() {
     };
   }, []);
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError(null);
-    setLoading(true);
+  async function attemptDemoLogin(): Promise<{ ok: boolean; error: string | null }> {
+    // DEMO-AUTH: temporary dev-only fallback. The API rejects (403) in
+    // production, so demo credentials can never sign in there.
     try {
       const res = await fetch("/api/auth/demo-login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
       });
-      const data: { ok?: boolean; error?: string } = await res.json().catch(() => ({}));
-      if (!res.ok || !data.ok) {
-        setError(typeof data.error === "string" ? data.error : "Sign-in failed. Please try again.");
+      if (res.ok) return { ok: true, error: null };
+      const data: { error?: string } = await res.json().catch(() => ({}));
+      return {
+        ok: false,
+        error: typeof data.error === "string" ? data.error : t.panel.auth.failed,
+      };
+    } catch {
+      return { ok: false, error: t.panel.auth.failed };
+    }
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+    try {
+      // 1. Real Supabase authentication first, when the backend is configured.
+      const { createClient, isSupabaseConfigured } = await import("@/lib/supabase/client");
+      if (isSupabaseConfigured()) {
+        const supabase = createClient();
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (!error) {
+          router.push("/home");
+          router.refresh();
+          return;
+        }
+        // 2. Development-only demo fallback so panel UI testing still works
+        //    locally when Supabase rejects the credentials.
+        if (demoEmail !== null) {
+          const demo = await attemptDemoLogin();
+          if (demo.ok) {
+            router.push("/home");
+            router.refresh();
+            return;
+          }
+        }
+        setError(error.message);
         return;
       }
-      router.push("/home");
+      // 3. No Supabase backend: demo only (dev) or an honest notice.
+      if (demoEmail !== null) {
+        const demo = await attemptDemoLogin();
+        if (demo.ok) {
+          router.push("/home");
+          router.refresh();
+          return;
+        }
+        setError(demo.error ?? t.panel.auth.failed);
+        return;
+      }
+      setError(t.panel.auth.notConfigured);
     } catch {
-      setError("Network error. Please check your connection and try again.");
+      setError(t.panel.auth.failed);
     } finally {
       setLoading(false);
     }

@@ -76,6 +76,18 @@ export function ComingSoon({ compact = false }: { compact?: boolean }) {
   );
 }
 
+export function DataError() {
+  const { t } = useLanguage();
+  return (
+    <p
+      role="alert"
+      className="rounded-2xl border border-red-500/30 bg-red-500/[0.06] px-4 py-3 text-sm font-medium text-red-600 mb-4"
+    >
+      {t.panel.common.loadError}
+    </p>
+  );
+}
+
 export function SummaryCard({
   icon,
   label,

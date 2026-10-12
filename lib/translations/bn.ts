@@ -122,6 +122,17 @@ const bn: Translations = {
       team: "টিম",
       profile: "প্রোফাইল",
     },
+    auth: {
+      notConfigured:
+        "অথেনটিকেশন সেবা এখনও কনফিগার করা হয়নি। পরে আবার চেষ্টা করুন।",
+      checkEmail:
+        "অ্যাকাউন্ট তৈরি হয়েছে। নিশ্চিত করতে আপনার ইমেইল চেক করুন, তারপর সাইন ইন করুন।",
+      mismatch: "পাসওয়ার্ড মিলছে না।",
+      failed: "কিছু ভুল হয়েছে। আবার চেষ্টা করুন।",
+    },
+    common: {
+      loadError: "আপনার ডেটা লোড করা যায়নি। রিফ্রেশ করে আবার চেষ্টা করুন।",
+    },
     comingSoon: "শীঘ্রই আসছে",
     comingSoonDesc:
       "এই ফিচারটি এখনও উপলব্ধ নয়। পরবর্তী প্ল্যাটফর্ম আপডেটের পর আবার দেখুন।",
@@ -184,8 +195,8 @@ const bn: Translations = {
       copyFailed: "কপি ব্যর্থ হয়েছে। আবার চেষ্টা করুন।",
       noData: "সাইন-ইনের পর উপলব্ধ হবে",
       level: "লেভেল",
-      proposed: "প্রস্তাবিত",
-      rateSuffix: "প্রস্তাবিত কমিশন হার",
+      commissionLabel: "কমিশন",
+      commissionRateLabel: "কমিশন হার",
       levelTeamSize: "টিম সদস্য",
       levelCommission: "অর্জিত কমিশন",
       viewDetails: "বিস্তারিত দেখুন",
@@ -243,6 +254,8 @@ const bn: Translations = {
       txPlaceholder: "লেনদেন হ্যাশ এখানে পেস্ট করুন",
       submit: "পর্যালোচনার জন্য জমা দিন",
       submitPending: "পেমেন্ট যাচাইকরণ প্রস্তুত হলে রিচার্জ জমা খুলবে।",
+      submitted: "ডিপোজিট অনুরোধ পর্যালোচনার জন্য জমা দেওয়া হয়েছে।",
+      submitFailed: "অনুরোধ জমা দেওয়া যায়নি। আবার চেষ্টা করুন।",
       statusTitle: "অনুরোধের অবস্থা",
       statusPending: "মুলতুবি",
       statusApproved: "অনুমোদিত",
@@ -274,6 +287,19 @@ const bn: Translations = {
       income: "আয়",
       emptyTitle: "এখনও কোনো রেকর্ড নেই",
       emptyDesc: "লেনদেন শুরু হলে আপনার অ্যাকাউন্ট কার্যক্রম এখানে তালিকাভুক্ত হবে।",
+      kinds: {
+        deposit: "ডিপোজিট",
+        withdrawal: "উত্তোলন",
+        earning: "আয়",
+        commission: "কমিশন",
+        reward: "রিওয়ার্ড",
+        adjustment: "সমন্বয়",
+      },
+      status: {
+        settled: "নিষ্পত্তি",
+        pending: "মুলতুবি",
+        reversed: "বিপরীত",
+      },
     },
     support: {
       eyebrow: "সহায়তা কেন্দ্র",

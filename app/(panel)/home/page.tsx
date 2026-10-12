@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useLanguage } from "@/components/LanguageProvider";
+import { useAccountSummary } from "@/components/panel/use-account";
+import { formatUSDT } from "@/lib/supabase/queries";
 
 const quickIcons = {
   recharge: (
@@ -11,7 +13,7 @@ const quickIcons = {
   ),
   withdraw: (
     <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor">
-      <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 18.75a60.68 60.68 0 0121.75 0M2.25 18.75a60.68 60.68 0 0121.75 0M2.25 18.75V6.375c0-.621.504-1.125 1.125-1.125h19.5c.621 0 1.125.504 1.125 1.125v12.375m-21.75 0a48.774 48.774 0 0110.125-2.25m2.625 2.25a48.774 48.774 0 0010.125-2.25" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
     </svg>
   ),
   rewards: (
@@ -34,6 +36,7 @@ const quickIcons = {
 export default function PanelHomePage() {
   const { t } = useLanguage();
   const h = t.panel.home;
+  const account = useAccountSummary();
 
   const quickActions = [
     { href: "/recharge", label: h.recharge, icon: quickIcons.recharge, tint: "from-primary to-primary-dark shadow-primary/30" },
@@ -79,7 +82,11 @@ export default function PanelHomePage() {
             {h.balanceLabel}
           </p>
           <p className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-            — <span className="text-lg sm:text-xl font-bold text-secondary">USDT</span>
+            {account.balance === null ? (
+              <>— <span className="text-lg sm:text-xl font-bold text-secondary">USDT</span></>
+            ) : (
+              <>{formatUSDT(account.balance)}</>
+            )}
           </p>
           <p className="mt-3 text-[13px] text-slate-300/90 max-w-md leading-relaxed">{h.balanceHint}</p>
         </div>

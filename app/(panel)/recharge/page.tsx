@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useLanguage } from "@/components/LanguageProvider";
 import { PageHeader } from "@/components/panel/ui";
 import { useToast } from "@/components/panel/Toast";
+import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import { submitDepositRequest } from "@/lib/supabase/queries";
 
 export default function RechargePage() {
   const { t } = useLanguage();
@@ -12,6 +14,34 @@ export default function RechargePage() {
   const [asset, setAsset] = useState<"usdt" | "trx">("usdt");
   const [amount, setAmount] = useState("");
   const [txHash, setTxHash] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  async function handleSubmit() {
+    if (!isSupabaseConfigured()) {
+      push(r.submitPending, "info");
+      return;
+    }
+    const parsed = Number(amount);
+    if (!Number.isFinite(parsed) || parsed <= 0) {
+      push(r.amountPlaceholder, "error");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await submitDepositRequest(createClient(), {
+        asset: asset.toUpperCase() as "USDT" | "TRX",
+        amount: parsed,
+        txHash,
+      });
+      setAmount("");
+      setTxHash("");
+      push(r.submitted, "success");
+    } catch {
+      push(r.submitFailed, "error");
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   const steps = [r.step1, r.step2, r.step3, r.step4];
 
@@ -84,8 +114,9 @@ export default function RechargePage() {
 
         <button
           type="button"
-          onClick={() => push(r.submitPending, "info")}
-          className="btn-gradient w-full"
+          onClick={handleSubmit}
+          disabled={submitting}
+          className="btn-gradient w-full disabled:cursor-wait disabled:opacity-70"
         >
           {r.submit}
         </button>

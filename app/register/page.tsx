@@ -1,10 +1,75 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useLanguage } from "@/components/LanguageProvider";
 
 export default function RegisterPage() {
+  const router = useRouter();
+  const { t } = useLanguage();
   const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState("");
+  const [mobile, setMobile] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  // Remember an invite code (?ref=) for one-time attribution after sign-in.
+  useEffect(() => {
+    try {
+      const ref = new URLSearchParams(window.location.search).get("ref");
+      if (ref && ref.trim()) {
+        localStorage.setItem("ecomora_pending_ref", ref.trim());
+      }
+    } catch {
+      // Non-blocking; registration works without referral tracking.
+    }
+  }, []);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setNotice(null);
+    if (password !== confirmPassword) {
+      setError(t.panel.auth.mismatch);
+      return;
+    }
+    setLoading(true);
+    try {
+      const { createClient, isSupabaseConfigured } = await import("@/lib/supabase/client");
+      if (!isSupabaseConfigured()) {
+        setError(t.panel.auth.notConfigured);
+        return;
+      }
+      const supabase = createClient();
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { mobile: mobile.trim() },
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
+        },
+      });
+      if (error) {
+        setError(error.message);
+        return;
+      }
+      if (data.session) {
+        router.push("/home");
+        router.refresh();
+        return;
+      }
+      // Email confirmation required: no session yet, nothing is faked.
+      setNotice(t.panel.auth.checkEmail);
+    } catch {
+      setError(t.panel.auth.failed);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#EFF4FF] via-[#F8FAFF] to-[#EFF6FF] flex items-center justify-center px-4 py-12 relative overflow-hidden">
@@ -35,19 +100,47 @@ export default function RegisterPage() {
           <h2 className="text-2xl font-bold text-navy text-center mb-1">Create Account</h2>
           <p className="text-slate text-center mb-8">Join Ecomora and start exploring</p>
 
-          <form onSubmit={(e) => e.preventDefault()} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {error ? (
+              <p role="alert" className="rounded-xl border border-red-500/30 bg-red-500/[0.07] px-4 py-3 text-sm font-medium text-red-600">
+                {error}
+              </p>
+            ) : null}
+            {notice ? (
+              <p role="status" className="rounded-xl border border-accent/30 bg-accent/[0.07] px-4 py-3 text-sm font-medium text-navy">
+                {notice}
+              </p>
+            ) : null}
             <div className="relative">
               <svg className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate/50" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
               </svg>
-              <input type="email" className="form-input-icon" placeholder="Enter your email" aria-label="Email" />
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                autoComplete="email"
+                className="form-input-icon"
+                placeholder="Enter your email"
+                aria-label="Email"
+              />
             </div>
 
             <div className="relative">
               <svg className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate/50" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" />
               </svg>
-              <input type="tel" className="form-input-icon" placeholder="+880 1XXX-XXXXXX" aria-label="Mobile number" />
+              <input
+                type="tel"
+                value={mobile}
+                onChange={(e) => setMobile(e.target.value)}
+                required
+                autoComplete="tel"
+                className="form-input-icon"
+                placeholder="+880 1XXX-XXXXXX"
+                aria-label="Mobile number"
+              />
             </div>
 
             <div className="relative">
@@ -56,6 +149,11 @@ export default function RegisterPage() {
               </svg>
               <input
                 type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                minLength={6}
+                autoComplete="new-password"
                 className="form-input-icon pr-12"
                 placeholder="Create a password"
                 aria-label="Password"
@@ -85,13 +183,21 @@ export default function RegisterPage() {
               </svg>
               <input
                 type={showPassword ? "text" : "password"}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                required
+                autoComplete="new-password"
                 className="form-input-icon"
                 placeholder="Confirm your password"
                 aria-label="Confirm password"
               />
             </div>
 
-            <button type="submit" className="btn-gradient w-full text-center text-base py-3.5">
+            <button
+              type="submit"
+              disabled={loading}
+              className="btn-gradient w-full text-center text-base py-3.5 disabled:cursor-wait disabled:opacity-70"
+            >
               Create Account
             </button>
           </form>

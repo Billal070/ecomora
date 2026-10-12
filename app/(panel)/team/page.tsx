@@ -1,25 +1,25 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useLanguage } from "@/components/LanguageProvider";
-import { PageHeader, SummaryCard } from "@/components/panel/ui";
+import { PageHeader, SummaryCard, DataError } from "@/components/panel/ui";
 import { useToast } from "@/components/panel/Toast";
 import { copyText } from "@/components/panel/copy";
+import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import {
+  fetchMyProfile,
+  fetchTeamMembers,
+  fetchTeamOverview,
+  formatUSDT,
+  toNumber,
+  type TeamMember,
+} from "@/lib/supabase/queries";
 
 const LEVELS = [
   { level: 1, rate: "20%" },
   { level: 2, rate: "5%" },
   { level: 3, rate: "2%" },
 ];
-
-interface Member {
-  id: string;
-  name: string;
-  joined: string;
-  commission: string;
-}
-
-const levelMembers: Record<number, Member[]> = { 1: [], 2: [], 3: [] };
 
 function CopyRow({
   label,
@@ -63,8 +63,52 @@ export default function TeamPage() {
   const tt = t.panel.team;
   const [openLevel, setOpenLevel] = useState<number | null>(null);
 
-  const inviteCode: string | null = null;
-  const referralLink: string | null = null;
+  const [code, setCode] = useState<string | null>(null);
+  const [link, setLink] = useState<string | null>(null);
+  const [stats, setStats] = useState<Record<number, { count: number; commission: number }>>({});
+  const [statsError, setStatsError] = useState(false);
+  const [members, setMembers] = useState<Record<number, TeamMember[]>>({});
+  const [membersLoading, setMembersLoading] = useState(false);
+  const [membersError, setMembersError] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        if (!isSupabaseConfigured()) return;
+        const supabase = createClient();
+        const { profile } = await fetchMyProfile(supabase);
+        if (cancelled) return;
+        if (profile?.referral_code) {
+          setCode(profile.referral_code);
+          try {
+            setLink(`${window.location.origin}/register?ref=${profile.referral_code}`);
+          } catch {
+            setLink(`/register?ref=${profile.referral_code}`);
+          }
+        }
+        try {
+          const overview = await fetchTeamOverview(supabase);
+          if (cancelled) return;
+          const mapped: Record<number, { count: number; commission: number }> = {};
+          for (const row of overview) {
+            mapped[row.level] = {
+              count: Math.round(toNumber(row.member_count)),
+              commission: toNumber(row.commission_total),
+            };
+          }
+          setStats(mapped);
+        } catch {
+          if (!cancelled) setStatsError(true);
+        }
+      } catch {
+        if (!cancelled) setStatsError(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (openLevel === null) return;
@@ -79,6 +123,30 @@ export default function TeamPage() {
     };
   }, [openLevel ]);
 
+  const loadMembers = useCallback(
+    async (level: number) => {
+      if (members[level] || !isSupabaseConfigured()) return;
+      setMembersLoading(true);
+      setMembersError(false);
+      try {
+        const supabase = createClient();
+        const rows = await fetchTeamMembers(supabase, level);
+        setMembers((prev) => ({ ...prev, [level]: rows }));
+      } catch {
+        setMembersError(true);
+      } finally {
+        setMembersLoading(false);
+      }
+    },
+    [members]
+  );
+
+  const openDetails = (level: number) => {
+    setOpenLevel(level);
+    setMembersError(false);
+    void loadMembers(level);
+  };
+
   const handleCopy = async (value: string | null) => {
     if (!value) return;
     const ok = await copyText(value);
@@ -91,9 +159,13 @@ export default function TeamPage() {
     "from-accent to-accent/70 shadow-accent/30",
   ];
 
+  const modalMembers = openLevel !== null ? members[openLevel] : undefined;
+
   return (
     <div>
       <PageHeader eyebrow={tt.eyebrow} title={tt.title} subtitle={tt.subtitle} />
+
+      {statsError ? <DataError /> : null}
 
       <div className="grid sm:grid-cols-2 gap-4 mb-6">
         <SummaryCard
@@ -103,17 +175,23 @@ export default function TeamPage() {
             </svg>
           }
           label={tt.teamSize}
-          value="—"
+          value={stats[1] ? String(stats[1].count + (stats[2]?.count ?? 0) + (stats[3]?.count ?? 0)) : "—"}
           tint="from-primary to-primary-dark shadow-primary/30"
         />
         <SummaryCard
           icon={
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 18.75a60.68 60.68 0 0121.75 0M2.25 18.75a60.68 60.68 0 0121.75 0M2.25 18.75V6.375c0-.621.504-1.125 1.125-1.125h19.5c.621 0 1.125.504 1.125 1.125v12.375m-21.75 0a48.774 48.774 0 0110.125-2.25m2.625 2.25a48.774 48.774 0 0010.125-2.25" />
+              <path strokeLinecap="round" strokeLinejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25m0-11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125m16.5 0v11.25m0-11.25v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125v-11.25" />
             </svg>
           }
           label={tt.commission}
-          value="— USDT"
+          value={
+            stats[1]
+              ? formatUSDT(
+                  (stats[1]?.commission ?? 0) + (stats[2]?.commission ?? 0) + (stats[3]?.commission ?? 0)
+                )
+              : "— USDT"
+          }
           tint="from-accent to-accent/70 shadow-accent/30"
         />
       </div>
@@ -122,48 +200,53 @@ export default function TeamPage() {
         <div className="absolute inset-0 dot-grid-light opacity-20 [mask-image:radial-gradient(ellipse_70%_70%_at_50%_20%,black,transparent)]" />
         <div className="absolute -top-16 -right-16 h-56 w-56 rounded-full bg-gradient-to-bl from-primary/40 to-transparent blur-3xl" />
         <div className="relative grid sm:grid-cols-2 gap-4">
-          <CopyRow label={tt.inviteCode} value={inviteCode} onCopy={() => handleCopy(inviteCode)} />
-          <CopyRow label={tt.referralLink} value={referralLink} onCopy={() => handleCopy(referralLink)} />
+          <CopyRow label={tt.inviteCode} value={code} onCopy={() => handleCopy(code)} />
+          <CopyRow label={tt.referralLink} value={link} onCopy={() => handleCopy(link)} />
         </div>
       </div>
 
       <div className="grid sm:grid-cols-3 gap-4">
-        {LEVELS.map((item, i) => (
-          <div
-            key={item.level}
-            className="relative overflow-hidden rounded-[1.5rem] border border-white bg-white/90 shadow-card-elevated p-4 sm:p-5 backdrop-blur-sm transition-all duration-300 hover:shadow-panel hover:-translate-y-1"
-          >
-            <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
-            <div className="flex items-center justify-between mb-3">
-              <div className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${levelTints[i]} text-white shadow-md`}>
-                <span className="text-lg font-extrabold">L{item.level}</span>
-              </div>
-              <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
-                {item.rate} {tt.proposed}
-              </span>
-            </div>
-            <h3 className="text-base font-bold text-navy mb-3">
-              {tt.level} {item.level}
-            </h3>
-            <div className="space-y-2 mb-4">
-              <div className="flex items-center justify-between rounded-xl bg-pale/70 px-3 py-2">
-                <span className="text-xs font-semibold text-slate">{tt.levelTeamSize}</span>
-                <span className="text-sm font-bold text-navy">—</span>
-              </div>
-              <div className="flex items-center justify-between rounded-xl bg-pale/70 px-3 py-2">
-                <span className="text-xs font-semibold text-slate">{tt.levelCommission}</span>
-                <span className="text-sm font-bold text-navy">— USDT</span>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => setOpenLevel(item.level)}
-              className="btn-secondary w-full !py-2.5"
+        {LEVELS.map((item, i) => {
+          const stat = stats[item.level];
+          return (
+            <div
+              key={item.level}
+              className="relative overflow-hidden rounded-[1.5rem] border border-white bg-white/90 shadow-card-elevated p-4 sm:p-5 backdrop-blur-sm transition-all duration-300 hover:shadow-panel hover:-translate-y-1"
             >
-              {tt.viewDetails}
-            </button>
-          </div>
-        ))}
+              <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
+              <div className="flex items-center justify-between mb-3">
+                <div className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${levelTints[i]} text-white shadow-md`}>
+                  <span className="text-lg font-extrabold">L{item.level}</span>
+                </div>
+                <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
+                  {item.rate} {tt.commissionLabel}
+                </span>
+              </div>
+              <h3 className="text-base font-bold text-navy mb-3">
+                {tt.level} {item.level}
+              </h3>
+              <div className="space-y-2 mb-4">
+                <div className="flex items-center justify-between rounded-xl bg-pale/70 px-3 py-2">
+                  <span className="text-xs font-semibold text-slate">{tt.levelTeamSize}</span>
+                  <span className="text-sm font-bold text-navy">{stat ? stat.count : "—"}</span>
+                </div>
+                <div className="flex items-center justify-between rounded-xl bg-pale/70 px-3 py-2">
+                  <span className="text-xs font-semibold text-slate">{tt.levelCommission}</span>
+                  <span className="text-sm font-bold text-navy">
+                    {stat ? formatUSDT(stat.commission) : "— USDT"}
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => openDetails(item.level)}
+                className="btn-secondary w-full !py-2.5"
+              >
+                {tt.viewDetails}
+              </button>
+            </div>
+          );
+        })}
       </div>
 
       {openLevel !== null && (
@@ -181,7 +264,7 @@ export default function TeamPage() {
             <div className="flex items-start justify-between gap-4 mb-1">
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-primary mb-1">
-                  {LEVELS[openLevel - 1].rate} {tt.rateSuffix}
+                  {LEVELS[openLevel - 1].rate} {tt.commissionRateLabel}
                 </p>
                 <h2 className="text-xl font-bold text-navy">
                   {tt.level} {openLevel}
@@ -199,7 +282,17 @@ export default function TeamPage() {
               </button>
             </div>
 
-            {levelMembers[openLevel].length === 0 ? (
+            {membersLoading ? (
+              <div className="py-10 space-y-3" aria-hidden="true">
+                {[0, 1, 2].map((i) => (
+                  <div key={i} className="h-12 rounded-xl bg-pale animate-pulse-soft" />
+                ))}
+              </div>
+            ) : membersError ? (
+              <div className="py-6">
+                <DataError />
+              </div>
+            ) : !modalMembers || modalMembers.length === 0 ? (
               <div className="text-center py-10">
                 <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/15 to-secondary/10 text-primary">
                   <svg className="h-7 w-7" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
@@ -221,12 +314,20 @@ export default function TeamPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {levelMembers[openLevel].map((member) => (
-                      <tr key={member.id} className="border-t border-line/70">
-                        <td className="py-3 pr-3 font-mono font-semibold text-navy">{member.id}</td>
-                        <td className="py-3 pr-3 text-navy">{member.name}</td>
-                        <td className="py-3 pr-3 text-slate">{member.joined}</td>
-                        <td className="py-3 text-right font-semibold text-navy">{member.commission}</td>
+                    {modalMembers.map((member) => (
+                      <tr key={member.member_id} className="border-t border-line/70">
+                        <td className="py-3 pr-3 font-mono font-semibold text-navy">
+                          {member.member_id.slice(0, 8)}…
+                        </td>
+                        <td className="py-3 pr-3 text-navy">
+                          {member.display_name ?? "—"}
+                        </td>
+                        <td className="py-3 pr-3 text-slate">
+                          {new Date(member.joined_at).toLocaleDateString()}
+                        </td>
+                        <td className="py-3 text-right font-semibold text-navy">
+                          {formatUSDT(toNumber(member.commission_total))}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

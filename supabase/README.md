@@ -1,0 +1,93 @@
+# Ecomora × Supabase — Setup Guide
+
+This folder holds the database foundation for the Ecomora user panel.
+**Nothing here runs automatically.** You execute the SQL yourself, once,
+in your Supabase project's SQL Editor.
+
+## 1. Create a Supabase project
+
+1. Go to [supabase.com](https://supabase.com) → **New project**.
+2. Save the database password somewhere safe (you will not need it in code).
+3. Wait until the project status is green/active.
+
+## 2. Copy your API credentials
+
+Project Settings → **Data API**:
+
+| Variable                        | Where to find it              |
+| ------------------------------- | ----------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`      | Project URL                   |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `anon` `public` key           |
+
+> Use the **anon public key only**. Never put the `service_role` (secret)
+> key in the app, in `.env.local`, or in git. There is intentionally no
+> variable for it in `.env.example`.
+
+## 3. Configure the app locally
+
+```bash
+cp .env.example .env.local
+# then edit .env.local with the two values above
+npm run dev
+```
+
+Without these values the app keeps working in UI-only mode: the login page
+says authentication is not configured, and panel pages show their honest
+placeholder states. Nothing is faked.
+
+## 4. Run the SQL migrations (manual)
+
+In the Supabase Dashboard open the **SQL Editor** and run the files from
+`supabase/migrations/` **in this exact order**, one at a time
+(paste → Run → confirm success before the next):
+
+1. **`001_core_schema.sql`** — tables, profile auto-creation trigger,
+   referral-linking + team functions. Creates empty tables only; no data.
+2. **`002_rls_policies.sql`** — Row Level Security + grants. No client can
+   read another user's private rows, and financial records are never
+   client-writable.
+
+Both files are safe on a fresh project (`IF NOT EXISTS` / `DROP ... IF
+EXISTS` guards) and touch nothing outside the listed tables and functions.
+
+## 5. Recommended Auth settings
+
+Authentication → **Sign In / Up**:
+
+- Leave **Confirm email** ON (default). New users land on a
+  "check your email" notice; the `/auth/callback` route signs them in
+  after they click the confirmation link.
+- Authentication → **URL Configuration**:
+  - Site URL: `http://localhost:3000` for local work
+    (later: your production domain).
+  - Redirect URLs: add `http://localhost:3000/auth/callback`
+    (later: `https://<your-domain>/auth/callback`).
+
+## 6. Verify it works
+
+1. `npm run dev`, open `/register`, create a user with email + mobile.
+2. Confirm the email (check inbox / Auth → Users in the dashboard).
+3. Sign in at `/login` → you land on `/home` with **no demo banner**.
+4. Table Editor → `profiles`: one row exists with a generated `EC-XXXXXXXX`
+   referral code and your mobile number.
+5. Sign out from Profile → `/login`. Visiting `/home` directly redirects
+   back to `/login` (protected routes).
+6. Temporary demo login (`admin@gmail.com` / `1234admin`) still works in
+   `npm run dev` only, shows the demo banner, and never works on Vercel.
+
+## 7. Later: grant admin access (manual SQL only)
+
+There is no admin UI and no client path to privileges. To make a user an
+admin, run in the SQL Editor after confirming their user id
+(Auth → Users → copy UUID):
+
+```sql
+insert into public.admins (user_id) values ('<user-uuid-here>');
+```
+
+## 8. What is intentionally NOT here yet
+
+- Investment plan prices, durations, returns, referral-rate automation,
+  withdrawal processing, payment verification, balance crediting.
+- Those arrive with your approved business rules as new migrations.
+  Until then: Plans stay Coming Soon and deposits stay manual-review only.

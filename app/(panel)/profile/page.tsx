@@ -4,9 +4,11 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/components/LanguageProvider";
-import { PageHeader } from "@/components/panel/ui";
+import { PageHeader, DataError } from "@/components/panel/ui";
 import { useToast } from "@/components/panel/Toast";
 import { copyText } from "@/components/panel/copy";
+import { useAccountSummary } from "@/components/panel/use-account";
+import { formatUSDT } from "@/lib/supabase/queries";
 
 const menuIcons = {
   recharge: (
@@ -16,7 +18,7 @@ const menuIcons = {
   ),
   withdraw: (
     <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-      <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 18.75a60.68 60.68 0 0121.75 0M2.25 18.75a60.68 60.68 0 0121.75 0M2.25 18.75V6.375c0-.621.504-1.125 1.125-1.125h19.5c.621 0 1.125.504 1.125 1.125v12.375m-21.75 0a48.774 48.774 0 0110.125-2.25m2.625 2.25a48.774 48.774 0 0010.125-2.25" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
     </svg>
   ),
   records: (
@@ -52,8 +54,8 @@ export default function ProfilePage() {
   const { push } = useToast();
   const p = t.panel.profile;
   const [confirming, setConfirming] = useState(false);
-
-  const inviteCode: string | null = null;
+  const account = useAccountSummary();
+  const inviteCode = account.code;
 
   const menu = [
     { href: "/recharge", label: p.menuRecharge, icon: menuIcons.recharge },
@@ -63,11 +65,25 @@ export default function ProfilePage() {
     { href: "/password", label: p.menuPassword, icon: menuIcons.password },
   ];
 
-  const accountRows = [
-    { label: p.userName, value: null },
-    { label: p.userId, value: null },
-    { label: p.email, value: null },
-    { label: p.mobile, value: null },
+  const contactRows = [
+    {
+      label: p.email,
+      value: account.email,
+      icon: (
+        <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+        </svg>
+      ),
+    },
+    {
+      label: p.mobile,
+      value: account.mobile,
+      icon: (
+        <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3" />
+        </svg>
+      ),
+    },
   ];
 
   const handleInviteCopy = async () => {
@@ -80,23 +96,39 @@ export default function ProfilePage() {
     <div>
       <PageHeader eyebrow={p.eyebrow} title={p.title} />
 
-      <div className="rounded-[1.5rem] border border-white bg-white/90 shadow-card-elevated backdrop-blur-sm overflow-hidden mb-4">
-        <div className="flex items-center gap-3 px-4 sm:px-5 py-4 border-b border-line/60">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary to-secondary text-white shadow-md shadow-primary/25">
+      {account.error ? <DataError /> : null}
+
+      <div
+        aria-label={p.accountTitle}
+        className="relative rounded-[1.5rem] border border-white bg-gradient-to-b from-white to-pale/60 shadow-card-elevated backdrop-blur-sm p-4 sm:p-5 mb-4 overflow-hidden"
+      >
+        <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
+        <div className="flex items-center gap-3.5 pb-3.5 border-b border-line/60">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-secondary text-white shadow-md shadow-primary/25 ring-2 ring-white">
             <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
             </svg>
           </span>
-          <h2 className="text-base font-bold text-navy">{p.accountTitle}</h2>
+          <span className="flex-1 min-w-0">
+            <span className="block text-[15px] font-bold text-navy leading-tight">
+              {p.userName}: {p.notAvailable}
+            </span>
+            <span className="block text-xs text-slate font-mono mt-0.5">
+              {p.userId} · {p.notAvailable}
+            </span>
+          </span>
         </div>
         <dl>
-          {accountRows.map((row, i) => (
+          {contactRows.map((row) => (
             <div
               key={row.label}
-              className={`flex items-center justify-between px-4 sm:px-5 py-2.5 ${i > 0 ? "border-t border-line/60" : ""}`}
+              className="flex items-center gap-3 py-2.5 border-b border-line/60 last:border-0 last:pb-0"
             >
-              <dt className="text-sm text-slate">{row.label}</dt>
-              <dd className="text-sm font-semibold text-slate/60">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                {row.icon}
+              </span>
+              <dt className="flex-1 text-sm text-slate">{row.label}</dt>
+              <dd className="text-sm font-semibold text-slate/60 truncate max-w-[200px]">
                 {row.value ?? p.notAvailable}
               </dd>
             </div>
@@ -114,7 +146,11 @@ export default function ProfilePage() {
                 {p.balance}
               </p>
               <p className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-                — <span className="text-lg font-bold text-secondary">USDT</span>
+                {account.balance === null ? (
+                  <>— <span className="text-lg font-bold text-secondary">USDT</span></>
+                ) : (
+                  <>{formatUSDT(account.balance)}</>
+                )}
               </p>
             </div>
             <Link
@@ -130,13 +166,17 @@ export default function ProfilePage() {
               <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1">
                 {p.totalRecharge}
               </p>
-              <p className="text-sm sm:text-base font-bold text-white">— USDT</p>
+              <p className="text-sm sm:text-base font-bold text-white">
+                {account.totalRecharge === null ? "— USDT" : formatUSDT(account.totalRecharge)}
+              </p>
             </div>
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1">
                 {p.totalWithdrawn}
               </p>
-              <p className="text-sm sm:text-base font-bold text-white">— USDT</p>
+              <p className="text-sm sm:text-base font-bold text-white">
+                {account.totalWithdrawn === null ? "— USDT" : formatUSDT(account.totalWithdrawn)}
+              </p>
             </div>
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1">
@@ -212,14 +252,26 @@ export default function ProfilePage() {
               </button>
               <button
                 type="button"
-                // DEMO-AUTH: clears the temporary demo session. Delete with the demo-auth cleanup.
                 onClick={async () => {
                   try {
-                    await fetch("/api/auth/demo-logout", { method: "POST" });
+                    // Terminates the real Supabase session when one exists.
+                    const { createClient, isSupabaseConfigured } = await import(
+                      "@/lib/supabase/client"
+                    );
+                    if (isSupabaseConfigured()) {
+                      await createClient().auth.signOut();
+                    }
                   } catch {
-                    // Logout proceeds regardless; there is no server state to protect.
+                    // Logout proceeds regardless; failures are non-blocking.
                   } finally {
-                    router.push("/login");
+                    try {
+                      // DEMO-AUTH: clears the temporary demo session. Delete with the demo-auth cleanup.
+                      await fetch("/api/auth/demo-logout", { method: "POST" });
+                    } catch {
+                      // Logout proceeds regardless; there is no server state to protect.
+                    } finally {
+                      router.push("/login");
+                    }
                   }
                 }}
                 className="inline-flex items-center justify-center rounded-xl bg-red-500 px-6 py-3 text-sm font-semibold text-white hover:bg-red-600 transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 active:scale-[0.98]"

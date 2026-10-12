@@ -120,6 +120,17 @@ const en = {
       team: "Team",
       profile: "Profile",
     },
+    auth: {
+      notConfigured:
+        "Authentication service is not configured yet. Please try again later.",
+      checkEmail:
+        "Account created. Please check your email to confirm it, then sign in.",
+      mismatch: "Passwords do not match.",
+      failed: "Something went wrong. Please try again.",
+    },
+    common: {
+      loadError: "Couldn't load your data. Please refresh and try again.",
+    },
     comingSoon: "Coming Soon",
     comingSoonDesc:
       "This feature is not available yet. Please check back after the next platform update.",
@@ -182,8 +193,8 @@ const en = {
       copyFailed: "Copy failed. Please try again.",
       noData: "Available after sign-in",
       level: "Level",
-      proposed: "proposed",
-      rateSuffix: "proposed commission rate",
+      commissionLabel: "Commission",
+      commissionRateLabel: "Commission rate",
       levelTeamSize: "Team Size",
       levelCommission: "Earned Commission",
       viewDetails: "View Details",
@@ -241,6 +252,8 @@ const en = {
       txPlaceholder: "Paste the transaction hash here",
       submit: "Submit for Review",
       submitPending: "Recharge submissions will open after payment verification is ready.",
+      submitted: "Deposit request submitted for review.",
+      submitFailed: "Could not submit the request. Please try again.",
       statusTitle: "Request status",
       statusPending: "Pending",
       statusApproved: "Approved",
@@ -272,6 +285,19 @@ const en = {
       income: "Income",
       emptyTitle: "No records yet",
       emptyDesc: "Your account activity will be listed here once transactions begin.",
+      kinds: {
+        deposit: "Deposit",
+        withdrawal: "Withdrawal",
+        earning: "Earning",
+        commission: "Commission",
+        reward: "Reward",
+        adjustment: "Adjustment",
+      },
+      status: {
+        settled: "Settled",
+        pending: "Pending",
+        reversed: "Reversed",
+      },
     },
     support: {
       eyebrow: "Help Center",
