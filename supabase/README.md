@@ -58,6 +58,10 @@ In the Supabase Dashboard open the **SQL Editor** and run the files from
    (`JS482619` style, `EC######` fallback when no usable name). Only
    replaces functions; every previously issued code keeps working and no
    referral relationships change.
+6. **`006_backfill_missing_profiles.sql`** — creates profile rows for auth
+   users that have none (accounts predating the trigger), with metadata
+   copied over and approved-format codes generated. Inserts only; existing
+   rows, codes, and referral links are never modified.
 
 All files are safe on a fresh project (`IF NOT EXISTS` / `DROP ... IF
 EXISTS` guards) and safe to apply in order on a database where earlier

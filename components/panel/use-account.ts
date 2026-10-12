@@ -48,17 +48,32 @@ export function useAccountSummary(): AccountSummary {
           data: { user },
         } = await supabase.auth.getUser();
         if (!user || cancelled) return;
-        const [{ profile }, entries, memberNo] = await Promise.all([
-          fetchMyProfile(supabase),
-          fetchSettledLedger(supabase),
-          fetchMyMemberNo(supabase),
-        ]);
+
+        // Each fetch is isolated: a missing table or failed query blanks only
+        // its own fields, never the profile identity (code, mobile, name).
+        let profile: Awaited<ReturnType<typeof fetchMyProfile>>["profile"] = null;
+        try {
+          ({ profile } = await fetchMyProfile(supabase));
+        } catch {
+          if (!cancelled) setError(true);
+        }
+
+        let entries: Awaited<ReturnType<typeof fetchSettledLedger>> = [];
+        try {
+          entries = await fetchSettledLedger(supabase);
+        } catch {
+          if (!cancelled) setError(true);
+        }
+
+        // Best-effort by design: null when the column does not exist yet.
+        const memberNo = await fetchMyMemberNo(supabase);
+
         if (cancelled) return;
         const settled = entries.filter((e) => e.status === "settled");
         const sum = (kind: string) =>
           settled.filter((e) => e.kind === kind).reduce((acc, e) => acc + toNumber(e.amount), 0);
         const balance = settled.reduce((acc, e) => acc + toNumber(e.amount), 0);
-        if (!cancelled) setLoaded(true);
+        setLoaded(true);
         setState({
           name: profile?.display_name ?? null,
           memberNo,

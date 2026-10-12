@@ -34,26 +34,26 @@ function CopyRow({
   const hasValue = value !== null;
 
   return (
-    <div className="rounded-2xl border border-line/60 bg-white p-4 shadow-card">
-      <p className="text-xs font-bold uppercase tracking-wider text-slate mb-2">{label}</p>
-      <div className="flex items-center gap-3">
-        <p className={`flex-1 min-w-0 truncate font-mono text-sm font-semibold ${hasValue ? "text-navy" : "text-slate/60"}`}>
+    <div className="flex items-center gap-3 py-4 first:pt-1 last:pb-1">
+      <div className="flex-1 min-w-0">
+        <p className="text-xs font-bold uppercase tracking-wider text-slate mb-1.5">{label}</p>
+        <p className={`truncate font-mono text-[15px] font-bold ${hasValue ? "text-navy" : "text-slate/60"}`}>
           {hasValue ? value : t.panel.team.noData}
         </p>
-        <button
-          type="button"
-          onClick={onCopy}
-          disabled={!hasValue}
-          title={t.panel.team.copy}
-          aria-label={`${t.panel.team.copy} ${label}`}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary-dark text-white shadow-md shadow-primary/25 transition-all hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:brightness-100"
-        >
+      </div>
+      <button
+        type="button"
+        onClick={onCopy}
+        disabled={!hasValue}
+        title={t.panel.team.copy}
+        aria-label={`${t.panel.team.copy} ${label}`}
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary-dark text-white shadow-md shadow-primary/25 transition-all hover:brightness-110 hover:-translate-y-px active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:brightness-100 disabled:hover:translate-y-0"
+      >
           <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25" />
           </svg>
         </button>
       </div>
-    </div>
   );
 }
 
@@ -208,10 +208,11 @@ export default function TeamPage() {
         />
       </div>
 
-      <div className="relative overflow-hidden rounded-[1.75rem] border border-white bg-gradient-to-br from-[#DBEAFE]/80 via-pale to-white shadow-card-elevated p-4 sm:p-5 mb-5">
-        <div className="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
-        <div className="absolute -top-20 -right-20 h-56 w-56 rounded-full bg-gradient-to-bl from-primary/15 to-transparent blur-3xl" />
-        <div className="relative grid sm:grid-cols-2 gap-3.5">
+      <div className="relative overflow-hidden rounded-[1.75rem] border border-white/70 bg-gradient-to-br from-[#BFDBFE]/70 via-[#EFF4FF] to-white shadow-panel px-5 sm:px-7 pt-2 pb-2 mb-5">
+        <div className="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent" />
+        <div className="absolute -top-24 right-0 h-56 w-56 rounded-full bg-gradient-to-bl from-primary/20 to-transparent blur-3xl" />
+        <div className="absolute -bottom-24 -left-16 h-48 w-48 rounded-full bg-gradient-to-tr from-secondary/20 to-transparent blur-3xl" />
+        <div className="relative divide-y divide-primary/10">
           <CopyRow label={tt.inviteCode} value={code} onCopy={() => handleCopy(code)} />
           <CopyRow label={tt.referralLink} value={link} onCopy={() => handleCopy(link)} />
         </div>
