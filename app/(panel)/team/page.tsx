@@ -173,7 +173,7 @@ export default function TeamPage() {
 
       {statsError ? <DataError /> : null}
 
-      <div className="grid sm:grid-cols-2 gap-4 mb-6">
+      <div className="grid grid-cols-2 gap-3 mb-5">
         <SummaryCard
           icon={
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor">
@@ -188,6 +188,7 @@ export default function TeamPage() {
           }
           tint="from-primary to-primary-dark shadow-primary/30"
           loading={statsFetching && !statsError}
+          compact
         />
         <SummaryCard
           icon={
@@ -205,6 +206,7 @@ export default function TeamPage() {
           }
           tint="from-accent to-accent/70 shadow-accent/30"
           loading={statsFetching && !statsError}
+          compact
         />
       </div>
 

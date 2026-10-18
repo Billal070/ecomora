@@ -13,6 +13,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [checking, setChecking] = useState(true);
   // DEMO-AUTH: temporary dev-only demo hint. Delete with the demo-auth cleanup.
   const [demoEmail, setDemoEmail] = useState<string | null>(null);
 
@@ -45,9 +46,14 @@ export default function LoginPage() {
         } = await createClient().auth.getSession();
         if (!cancelled && session) {
           router.replace("/home");
+          return;
         }
       } catch {
         // Stay on the login form when the session cannot be confirmed.
+      } finally {
+        if (!cancelled) {
+          setChecking(false);
+        }
       }
     })();
     return () => {
@@ -127,6 +133,23 @@ export default function LoginPage() {
     } finally {
       setLoading(false);
     }
+  }
+
+  // While the existing session is being confirmed, show a neutral loader
+  // instead of the Sign In form.
+  if (checking) {
+    return (
+      <div
+        className="min-h-screen bg-gradient-to-br from-[#EFF4FF] via-[#F8FAFF] to-[#EFF6FF] flex flex-col items-center justify-center gap-4"
+        role="status"
+      >
+        <div
+          className="h-12 w-12 rounded-2xl bg-gradient-to-br from-primary to-primary-dark shadow-lg shadow-primary/25 animate-pulse"
+          aria-hidden="true"
+        />
+        <p className="text-sm text-slate">{t.panel.common.loading}</p>
+      </div>
+    );
   }
 
   return (

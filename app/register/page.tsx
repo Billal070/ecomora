@@ -33,6 +33,28 @@ export default function RegisterPage() {
     }
   }, []);
 
+  // Already signed in? Registration is unnecessary — go to the dashboard.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const { createClient, isSupabaseConfigured } = await import("@/lib/supabase/client");
+        if (!isSupabaseConfigured()) return;
+        const {
+          data: { session },
+        } = await createClient().auth.getSession();
+        if (!cancelled && session) {
+          router.replace("/home");
+        }
+      } catch {
+        // Stay on the registration form when the session cannot be confirmed.
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);

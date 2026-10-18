@@ -62,6 +62,11 @@ In the Supabase Dashboard open the **SQL Editor** and run the files from
    users that have none (accounts predating the trigger), with metadata
    copied over and approved-format codes generated. Inserts only; existing
    rows, codes, and referral links are never modified.
+7. **`007_member_no_and_mobile_backfill.sql`** — safety net: guarantees the
+   numeric `member_no` (column + sequence + default) exists, fills any
+   NULL `member_no`, backfills `profiles.mobile` from stored signup metadata
+   only (never overwrites an existing number), and creates any missing
+   profile rows. Fully idempotent; touches no triggers and no non-NULL data.
 
 All files are safe on a fresh project (`IF NOT EXISTS` / `DROP ... IF
 EXISTS` guards) and safe to apply in order on a database where earlier

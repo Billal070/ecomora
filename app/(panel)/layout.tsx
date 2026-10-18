@@ -5,7 +5,7 @@ import { ToastProvider } from "@/components/panel/Toast";
 import DemoBanner from "@/components/panel/DemoBanner";
 import ReferralLinker from "@/components/panel/ReferralLinker";
 import { DEMO_COOKIE_NAME, verifyDemoSession } from "@/lib/demo-auth";
-import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { createClient, hasSessionCookies, isSupabaseConfigured } from "@/lib/supabase/server";
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   // Real Supabase session takes precedence; the temporary demo session is
@@ -13,11 +13,17 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   let authenticatedEmail: string | null = null;
   let isDemo = false;
 
-  if (isSupabaseConfigured()) {
+  const cookieStore = await cookies();
+
+  if (isSupabaseConfigured() && hasSessionCookies(cookieStore.getAll())) {
     const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    let user = (await supabase.auth.getUser()).data.user ?? null;
+    if (!user) {
+      // Retry once: with session cookies present, a failed first check is
+      // more likely a transient Auth-service/network blip than a logout.
+      // Never treat a single failure as signed-out.
+      user = (await supabase.auth.getUser()).data.user ?? null;
+    }
     if (user?.email) {
       authenticatedEmail = user.email;
     }
@@ -25,7 +31,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
 
   if (!authenticatedEmail) {
     // DEMO-AUTH: temporary demo session indicator. Delete with the demo-auth cleanup.
-    const token = (await cookies()).get(DEMO_COOKIE_NAME)?.value;
+    const token = cookieStore.get(DEMO_COOKIE_NAME)?.value;
     const session = verifyDemoSession(token);
     if (session) {
       authenticatedEmail = session.email;

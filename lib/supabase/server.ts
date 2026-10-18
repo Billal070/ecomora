@@ -33,3 +33,11 @@ export function isSupabaseConfigured(): boolean {
     process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   );
 }
+
+// True when the request carries Supabase session cookies (including chunked
+// `sb-<ref>-auth-token` parts). Used to tell "genuinely signed out" apart
+// from "verification failed": with no cookies at all there is nothing to
+// verify, so callers can skip the network round-trip entirely.
+export function hasSessionCookies(all: { name: string }[]): boolean {
+  return all.some((c) => c.name.startsWith("sb-") && c.name.includes("-auth-token"));
+}

@@ -109,6 +109,7 @@ export function SummaryCard({
   sub,
   tint,
   loading = false,
+  compact = false,
 }: {
   icon: ReactNode;
   label: string;
@@ -116,18 +117,29 @@ export function SummaryCard({
   sub?: string;
   tint: string;
   loading?: boolean;
+  compact?: boolean;
 }) {
   return (
-    <div className="relative overflow-hidden rounded-[1.5rem] border border-white bg-white/90 shadow-card-elevated p-4 sm:p-5 backdrop-blur-sm">
+    <div
+      className={`relative overflow-hidden rounded-[1.5rem] border border-white bg-white/90 shadow-card-elevated backdrop-blur-sm ${
+        compact ? "p-3.5 sm:p-4" : "p-4 sm:p-5"
+      }`}
+    >
       <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
-      <div className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${tint} text-white shadow-md mb-3`}>
+      <div
+        className={`flex items-center justify-center rounded-xl bg-gradient-to-br ${tint} text-white shadow-md ${
+          compact ? "h-9 w-9 mb-2" : "h-10 w-10 mb-3"
+        }`}
+      >
         {icon}
       </div>
-      <p className="text-xs font-bold uppercase tracking-wider text-slate mb-1">{label}</p>
+      <p className="text-[11px] font-bold uppercase tracking-wider text-slate mb-1">{label}</p>
       {loading ? (
         <AmountSkeleton />
       ) : (
-        <p className="text-lg sm:text-xl font-bold text-navy">{value}</p>
+        <p className={`font-bold text-navy ${compact ? "text-base sm:text-lg" : "text-lg sm:text-xl"}`}>
+          {value}
+        </p>
       )}
       {sub ? <p className="mt-1 text-xs text-slate">{sub}</p> : null}
     </div>
