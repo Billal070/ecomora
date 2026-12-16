@@ -67,6 +67,16 @@ In the Supabase Dashboard open the **SQL Editor** and run the files from
    NULL `member_no`, backfills `profiles.mobile` from stored signup metadata
    only (never overwrites an existing number), and creates any missing
    profile rows. Fully idempotent; touches no triggers and no non-NULL data.
+8. **`008_plans_catalog.sql`** — adds the package catalogue fields
+   (`price`, `daily_return`, `duration_days`, `currency`, `slug`,
+   `sort_order`) to `plans` and seeds the eight approved USDT packages
+   (Bronze → Legend, 30-day daily-return terms). Additive only; re-running
+   refreshes the package numbers via upsert and never touches user rows.
+9. **`009_withdrawal_requests.sql`** — adds `withdrawal_requests`
+   (minimum 0.60 USDT; USDT TRC20, Binance ID or Binance email only) plus
+   the `request_withdrawal()` RPC, which checks the available ledger balance
+   server-side. Requests are always inserted as `pending`; they never move
+   money by themselves. Clients can read only their own requests.
 
 All files are safe on a fresh project (`IF NOT EXISTS` / `DROP ... IF
 EXISTS` guards) and safe to apply in order on a database where earlier

@@ -35,6 +35,32 @@ export interface TeamMember {
   commission_total: number | string;
 }
 
+export interface PlanRow {
+  id: string;
+  slug: string | null;
+  name: string;
+  description: string | null;
+  price: number | string | null;
+  daily_return: number | string | null;
+  duration_days: number | string | null;
+  currency: string | null;
+  sort_order: number | string | null;
+}
+
+export type WithdrawalMethod = "usdt_trc20" | "binance_id" | "binance_email";
+
+export type WithdrawalStatus = "pending" | "approved" | "rejected" | "paid";
+
+export interface WithdrawalRequest {
+  id: string;
+  amount: number | string;
+  method: WithdrawalMethod;
+  destination: string;
+  status: WithdrawalStatus;
+  admin_note: string | null;
+  created_at: string;
+}
+
 export function toNumber(value: number | string | null | undefined): number {
   const n = typeof value === "number" ? value : Number(value);
   return Number.isFinite(n) ? n : 0;
@@ -128,4 +154,49 @@ export async function submitDepositRequest(
     status: "pending",
   });
   if (error) throw error;
+}
+
+// Published package catalogue (migration 008). RLS already restricts rows to
+// `is_published = true`; the explicit filter keeps the intent obvious.
+export async function fetchPublishedPlans(supabase: SupabaseClient): Promise<PlanRow[]> {
+  const { data, error } = await supabase
+    .from("plans")
+    .select("id, slug, name, description, price, daily_return, duration_days, currency, sort_order")
+    .eq("is_published", true)
+    .order("sort_order", { ascending: true });
+  if (error) throw error;
+  return (data ?? []) as PlanRow[];
+}
+
+// The signed-in user's own withdrawal requests (migration 009).
+export async function fetchMyWithdrawalRequests(
+  supabase: SupabaseClient
+): Promise<WithdrawalRequest[]> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return [];
+  const { data, error } = await supabase
+    .from("withdrawal_requests")
+    .select("id, amount, method, destination, status, admin_note, created_at")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as WithdrawalRequest[];
+}
+
+// Creates a pending request through the server-side RPC, which validates the
+// minimum, the payout method, and the available balance. The request never
+// moves money by itself.
+export async function submitWithdrawalRequest(
+  supabase: SupabaseClient,
+  input: { amount: number; method: WithdrawalMethod; destination: string }
+): Promise<string> {
+  const { data, error } = await supabase.rpc("request_withdrawal", {
+    p_amount: input.amount,
+    p_method: input.method,
+    p_destination: input.destination.trim(),
+  });
+  if (error) throw error;
+  return String(data);
 }

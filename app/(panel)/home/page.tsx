@@ -146,8 +146,8 @@ export default function PanelHomePage() {
           <span className="block text-sm font-bold text-navy">{h.plansTitle}</span>
           <span className="block text-xs text-slate truncate">{h.plansDesc}</span>
         </span>
-        <span className="rounded-full bg-primary/10 px-3 py-1 text-[11px] font-bold text-primary shrink-0">
-          {t.panel.comingSoon}
+        <span className="rounded-full bg-accent/10 px-3 py-1 text-[11px] font-bold text-accent shrink-0">
+          {h.plansBadge}
         </span>
         <span className="text-slate/50 group-hover:text-primary group-hover:translate-x-0.5 transition-all">
           {quickIcons.chevron}
