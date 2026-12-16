@@ -83,7 +83,7 @@ In the Supabase Dashboard open the **SQL Editor** and run the files from
     balance (settled ledger minus pending withdrawals), creates an `active`
     investment and writes the matching negative ledger entry in one
     transaction. Clients can never write investments or ledger rows directly.
-11. **`011_admin_control.sql`** — admin panel backend: `is_admin()` plus admin
+11. **`011_admin_control.sql`** — admin backend: `is_admin()` plus admin
     SELECT policies on profiles, requests, investments, ledger and plans;
     review RPCs `admin_review_deposit`, `admin_review_withdrawal`,
     `admin_adjust_balance`, `admin_set_plan`; roster RPCs
@@ -91,7 +91,8 @@ In the Supabase Dashboard open the **SQL Editor** and run the files from
     totals (`admin_overview`) and `admin_user_list` with balances. Every RPC
     re-checks the roster and writes the ledger atomically. The owner account
     (`noobdevs007@gmail.com`) is added to the roster if it exists; all
-    customer data is untouched.
+    customer data is untouched. **The admin UI itself is a separate app in
+    `Billal070/ecomora-admin`** — this repo only carries the database side.
 
 All files are safe on a fresh project (`IF NOT EXISTS` / `DROP ... IF
 EXISTS` guards) and safe to apply in order on a database where earlier
@@ -123,11 +124,19 @@ Authentication → **Sign In / Up**:
 6. Temporary demo login (`admin@gmail.com` / `1234admin`) still works in
    `npm run dev` only, shows the demo banner, and never works on Vercel.
 
-## 7. Later: grant admin access (manual SQL only)
+## 7. Admin panel
 
-There is no admin UI and no client path to privileges. To make a user an
-admin, run in the SQL Editor after confirming their user id
-(Auth → Users → copy UUID):
+Admin control lives in a **separate app and repo**:
+[`Billal070/ecomora-admin`](https://github.com/Billal070/ecomora-admin). It
+shares this Supabase project, uses the same anon key, and is gated by the
+`public.admins` roster (no service-role key anywhere).
+
+- Deploy it as its own Vercel project (see its README).
+- The owner account (`noobdevs007@gmail.com`) is added by migration 011.
+- Add or remove further admins on the console's **Admins** page.
+- The customer site (`this repo`) has no `/admin` route and no admin links.
+
+Manual SQL remains available if the console is unreachable:
 
 ```sql
 insert into public.admins (user_id) values ('<user-uuid-here>');
