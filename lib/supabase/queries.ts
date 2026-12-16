@@ -153,23 +153,70 @@ export async function fetchTeamMembers(
   return (data ?? []) as TeamMember[];
 }
 
-export async function submitDepositRequest(
+export interface DepositMethodRow {
+  id: string;
+  label: string;
+  asset: string;
+  network: string;
+  address: string;
+  instructions: string | null;
+  min_amount: number | string;
+  max_amount: number | string | null;
+  sort_order: number | string;
+}
+
+export interface DepositRequestRow {
+  id: string;
+  amount: number | string;
+  asset: string;
+  network: string;
+  tx_hash: string | null;
+  status: "pending" | "approved" | "rejected";
+  admin_note: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+  method_id: string | null;
+}
+
+// Active deposit channels configured by an admin (migration 012). Addresses
+// are shown exactly as stored; the RPC is what validates a submission.
+export async function fetchDepositMethods(supabase: SupabaseClient): Promise<DepositMethodRow[]> {
+  const { data, error } = await supabase
+    .from("deposit_methods")
+    .select("id, label, asset, network, address, instructions, min_amount, max_amount, sort_order")
+    .eq("is_active", true)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
+  if (error) throw error;
+  return (data ?? []) as DepositMethodRow[];
+}
+
+export async function fetchMyDepositRequests(
   supabase: SupabaseClient,
-  input: { asset: "USDT" | "TRX"; amount: number; txHash: string }
-): Promise<void> {
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) throw new Error("not-authenticated");
-  const { error } = await supabase.from("deposit_requests").insert({
-    user_id: user.id,
-    asset: input.asset,
-    network: "TRON",
-    amount: input.amount,
-    tx_hash: input.txHash.trim() || null,
-    status: "pending",
+  limit = 20
+): Promise<DepositRequestRow[]> {
+  const { data, error } = await supabase
+    .from("deposit_requests")
+    .select("id, amount, asset, network, tx_hash, status, admin_note, reviewed_at, created_at, method_id")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  return (data ?? []) as DepositRequestRow[];
+}
+
+// The only client path that creates a deposit request: the database validates
+// the method, amount, tx hash format, duplicates, pending limit and cooldown.
+export async function requestDeposit(
+  supabase: SupabaseClient,
+  input: { methodId: string; amount: number; txHash: string }
+): Promise<string> {
+  const { data, error } = await supabase.rpc("request_deposit", {
+    p_method_id: input.methodId,
+    p_amount: input.amount,
+    p_tx_hash: input.txHash.trim(),
   });
   if (error) throw error;
+  return String(data);
 }
 
 // Published package catalogue (migration 008). RLS already restricts rows to

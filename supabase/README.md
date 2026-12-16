@@ -93,6 +93,15 @@ In the Supabase Dashboard open the **SQL Editor** and run the files from
     (`noobdevs007@gmail.com`) is added to the roster if it exists; all
     customer data is untouched. **The admin UI itself is a separate app in
     `Billal070/ecomora-admin`** — this repo only carries the database side.
+12. **`012_deposit_methods.sql`** — configurable + hardened deposits:
+    `deposit_methods` (label, asset, network, address, instructions,
+    min/max, active flag, order) is read by customers (active only) and
+    managed by admins. `deposit_requests` gains `method_id`/`reviewed_by`,
+    a platform-wide unique index on the transaction hash, and loses its
+    direct INSERT policy plus INSERT/UPDATE/DELETE grants. The only way to
+    create a request is `request_deposit(method_id, amount, tx_hash)`, which
+    validates the method, the amount range, the hash format, duplicate
+    hashes, 3 pending requests per user and a 60 second cooldown.
 
 All files are safe on a fresh project (`IF NOT EXISTS` / `DROP ... IF
 EXISTS` guards) and safe to apply in order on a database where earlier
