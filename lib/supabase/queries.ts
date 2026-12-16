@@ -61,6 +61,22 @@ export interface WithdrawalRequest {
   created_at: string;
 }
 
+// A package the signed-in user owns (migration 010 snapshot fields included).
+export interface ActiveInvestment {
+  id: string;
+  plan_name: string;
+  plan_slug: string | null;
+  price_paid: number | string | null;
+  daily_return: number | string | null;
+  duration_days: number | string | null;
+  days_credited: number | string | null;
+  status: string;
+  starts_at: string | null;
+  ends_at: string | null;
+  created_at: string;
+}
+
+
 export function toNumber(value: number | string | null | undefined): number {
   const n = typeof value === "number" ? value : Number(value);
   return Number.isFinite(n) ? n : 0;
@@ -197,6 +213,54 @@ export async function submitWithdrawalRequest(
     p_method: input.method,
     p_destination: input.destination.trim(),
   });
+  if (error) throw error;
+  return String(data);
+}
+
+// Packages owned by the signed-in user, newest first (migration 010).
+// The embedded `plans` row supplies the display name; snapshot columns keep
+// the original price/return even if the catalogue changes later.
+export async function fetchMyInvestments(
+  supabase: SupabaseClient
+): Promise<ActiveInvestment[]> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return [];
+  const { data, error } = await supabase
+    .from("user_investments")
+    .select(
+      "id, status, starts_at, ends_at, created_at, price_paid, daily_return, duration_days, days_credited, plans(name, slug)"
+    )
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+
+  type JoinedPlan = { name: string | null; slug: string | null } | null;
+  type Row = Omit<ActiveInvestment, "plan_name" | "plan_slug"> & { plans?: JoinedPlan };
+
+  return ((data ?? []) as unknown as Row[]).map((row) => ({
+    id: row.id,
+    status: row.status,
+    starts_at: row.starts_at,
+    ends_at: row.ends_at,
+    created_at: row.created_at,
+    price_paid: row.price_paid,
+    daily_return: row.daily_return,
+    duration_days: row.duration_days,
+    days_credited: row.days_credited,
+    plan_name: row.plans?.name ?? "Package",
+    plan_slug: row.plans?.slug ?? null,
+  }));
+}
+
+// Buys a package through `purchase_plan()`, which checks the available
+// balance server-side and writes the investment plus its ledger debit.
+export async function purchasePlan(
+  supabase: SupabaseClient,
+  planId: string
+): Promise<string> {
+  const { data, error } = await supabase.rpc("purchase_plan", { p_plan_id: planId });
   if (error) throw error;
   return String(data);
 }

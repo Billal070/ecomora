@@ -77,6 +77,12 @@ In the Supabase Dashboard open the **SQL Editor** and run the files from
    the `request_withdrawal()` RPC, which checks the available ledger balance
    server-side. Requests are always inserted as `pending`; they never move
    money by themselves. Clients can read only their own requests.
+10. **`010_purchase_flow.sql`** — makes packages purchasable: adds investment
+    snapshot/progress columns and the `investment` ledger kind, then adds
+    `purchase_plan(plan_id)`. The RPC locks the profile, checks available
+    balance (settled ledger minus pending withdrawals), creates an `active`
+    investment and writes the matching negative ledger entry in one
+    transaction. Clients can never write investments or ledger rows directly.
 
 All files are safe on a fresh project (`IF NOT EXISTS` / `DROP ... IF
 EXISTS` guards) and safe to apply in order on a database where earlier

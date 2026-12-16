@@ -5,50 +5,87 @@ import Link from "next/link";
 import { useLanguage } from "@/components/LanguageProvider";
 import { PageHeader, EmptyState, SummaryCard, DataError } from "@/components/panel/ui";
 import { useToast } from "@/components/panel/Toast";
-import { formatUSDT } from "@/lib/supabase/queries";
+import {
+  fetchMyInvestments,
+  formatUSDT,
+  toNumber,
+  type ActiveInvestment,
+} from "@/lib/supabase/queries";
 
-interface FutureTask {
-  id: string;
-  planName: string;
-  dailyEarning: string;
-  totalEarned: string;
-  expiry: string;
-}
-
-const activeTasks: FutureTask[] = [];
-
-function ActiveTaskCard({ task }: { task: FutureTask }) {
+function ActiveTaskCard({ investment }: { investment: ActiveInvestment }) {
   const { t } = useLanguage();
   const { push } = useToast();
   const tt = t.panel.tasks;
 
+  const daily = toNumber(investment.daily_return);
+  const days = Math.max(1, Math.round(toNumber(investment.duration_days) || 30));
+  const credited = Math.min(days, Math.max(0, Math.round(toNumber(investment.days_credited))));
+  const earned = daily * credited;
+  const completed = investment.status === "completed" || credited >= days;
+  const progress = Math.min(100, Math.round((credited / days) * 100));
+
+  const expiry = investment.ends_at
+    ? new Date(investment.ends_at).toLocaleDateString()
+    : "—";
+
   return (
     <div className="rounded-[1.5rem] border border-white bg-white/90 shadow-card-elevated p-5 sm:p-6 backdrop-blur-sm">
       <div className="flex items-start justify-between gap-3 mb-4">
-        <h3 className="text-lg font-bold text-navy">{task.planName}</h3>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-accent/10 px-3 py-1 text-xs font-bold text-accent shrink-0">
-          <span className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse-soft" />
-          {tt.active}
+        <div>
+          <h3 className="text-lg font-bold text-navy">{investment.plan_name}</h3>
+          <p className="text-[11px] font-semibold text-slate mt-0.5">
+            {tt.invested}: {formatUSDT(toNumber(investment.price_paid))}
+          </p>
+        </div>
+        <span
+          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold shrink-0 ${
+            completed ? "bg-primary/10 text-primary" : "bg-accent/10 text-accent"
+          }`}
+        >
+          <span
+            className={`h-1.5 w-1.5 rounded-full ${
+              completed ? "bg-primary" : "bg-accent animate-pulse-soft"
+            }`}
+          />
+          {completed ? tt.completed : tt.active}
         </span>
       </div>
-      <div className="grid grid-cols-3 gap-3 mb-5">
+
+      <div className="grid grid-cols-3 gap-3 mb-4">
         <div className="rounded-xl bg-pale/70 p-3">
           <p className="text-[11px] font-semibold text-slate mb-1">{tt.dailyEarning}</p>
-          <p className="text-sm font-bold text-navy">{task.dailyEarning}</p>
+          <p className="text-sm font-bold text-navy">{formatUSDT(daily)}</p>
         </div>
         <div className="rounded-xl bg-pale/70 p-3">
           <p className="text-[11px] font-semibold text-slate mb-1">{tt.totalEarned}</p>
-          <p className="text-sm font-bold text-navy">{task.totalEarned}</p>
+          <p className="text-sm font-bold text-accent">{formatUSDT(earned)}</p>
         </div>
         <div className="rounded-xl bg-pale/70 p-3">
           <p className="text-[11px] font-semibold text-slate mb-1">{tt.expiry}</p>
-          <p className="text-sm font-bold text-navy">{task.expiry}</p>
+          <p className="text-sm font-bold text-navy">{expiry}</p>
         </div>
       </div>
+
+      <div className="mb-4">
+        <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold">
+          <span className="text-slate">{tt.progress}</span>
+          <span className="text-navy">
+            {credited} / {days} {t.panel.plans.dayUnit}
+          </span>
+        </div>
+        <div className="h-2 w-full overflow-hidden rounded-full bg-pale">
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-primary to-secondary transition-all"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+      </div>
+
       <button
         type="button"
         onClick={() => push(tt.claimPending, "info")}
-        className="btn-gradient w-full"
+        disabled={completed}
+        className="btn-gradient w-full disabled:cursor-not-allowed disabled:opacity-60"
       >
         {tt.claim}
       </button>
@@ -64,6 +101,9 @@ export default function TasksPage() {
   const [incomeLoaded, setIncomeLoaded] = useState(false);
   const [incomeLoading, setIncomeLoading] = useState(false);
   const [incomeError, setIncomeError] = useState(false);
+
+  const [investments, setInvestments] = useState<ActiveInvestment[] | null>(null);
+  const [investmentsFailed, setInvestmentsFailed] = useState(false);
 
   // Plain totals of stored settled income rows (earning/commission/reward).
   // No rates, formulas, or projections of any kind.
@@ -105,11 +145,37 @@ export default function TasksPage() {
     };
   }, []);
 
+  // Packages the signed-in user owns (migrations 010).
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const { createClient, isSupabaseConfigured } = await import("@/lib/supabase/client");
+        if (!isSupabaseConfigured()) {
+          if (!cancelled) setInvestments([]);
+          return;
+        }
+        const rows = await fetchMyInvestments(createClient());
+        if (!cancelled) setInvestments(rows);
+      } catch {
+        if (!cancelled) {
+          setInvestments([]);
+          setInvestmentsFailed(true);
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const activeInvestments = (investments ?? []).filter((row) => row.status !== "cancelled");
+
   return (
     <div>
       <PageHeader eyebrow={tt.title} title={tt.title} subtitle={tt.subtitle} />
 
-      {incomeError ? <DataError /> : null}
+      {incomeError || investmentsFailed ? <DataError /> : null}
 
       <div className="grid sm:grid-cols-2 gap-4 mb-6">
         <SummaryCard
@@ -155,7 +221,16 @@ export default function TasksPage() {
       </div>
 
       {tab === "tasks" ? (
-        activeTasks.length === 0 ? (
+        investments === null ? (
+          <div className="grid gap-4" aria-hidden="true">
+            {[0, 1].map((i) => (
+              <div
+                key={i}
+                className="h-[260px] rounded-[1.5rem] border border-white bg-white/70 shadow-card animate-pulse-soft"
+              />
+            ))}
+          </div>
+        ) : activeInvestments.length === 0 ? (
           <EmptyState
             icon={
               <svg className="h-8 w-8" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
@@ -169,8 +244,8 @@ export default function TasksPage() {
           />
         ) : (
           <div className="grid gap-4">
-            {activeTasks.map((task) => (
-              <ActiveTaskCard key={task.id} task={task} />
+            {activeInvestments.map((investment) => (
+              <ActiveTaskCard key={investment.id} investment={investment} />
             ))}
           </div>
         )

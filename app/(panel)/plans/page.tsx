@@ -1,10 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useLanguage } from "@/components/LanguageProvider";
 import { PageHeader, EmptyState, DataError } from "@/components/panel/ui";
+import { useToast } from "@/components/panel/Toast";
+import { useAccountSummary } from "@/components/panel/use-account";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
-import { fetchPublishedPlans, toNumber, type PlanRow } from "@/lib/supabase/queries";
+import {
+  fetchPublishedPlans,
+  formatUSDT,
+  purchasePlan,
+  toNumber,
+  type PlanRow,
+} from "@/lib/supabase/queries";
 
 interface TierStyle {
   grad: string;
@@ -80,8 +89,17 @@ function formatAmount(value: number): string {
 export default function PlansPage() {
   const { t } = useLanguage();
   const p = t.panel.plans;
+  const { push } = useToast();
+  const router = useRouter();
+  const account = useAccountSummary();
+
   const [plans, setPlans] = useState<PlanRow[] | null>(null);
   const [failed, setFailed] = useState(false);
+
+  // Purchase confirmation
+  const [selected, setSelected] = useState<PlanRow | null>(null);
+  const [buying, setBuying] = useState(false);
+  const [buyError, setBuyError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -104,6 +122,54 @@ export default function PlansPage() {
       cancelled = true;
     };
   }, []);
+
+  // Escape closes the confirmation sheet.
+  useEffect(() => {
+    if (!selected) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !buying) closeDialog();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selected, buying]);
+
+  function closeDialog() {
+    setSelected(null);
+    setBuyError(null);
+  }
+
+  const selectedPrice = selected ? toNumber(selected.price) : 0;
+  const selectedDaily = selected ? toNumber(selected.daily_return) : 0;
+  const selectedDays = selected ? Math.round(toNumber(selected.duration_days) || 30) : 30;
+  const balance = account.balance ?? 0;
+  const enoughBalance = balance + 1e-9 >= selectedPrice;
+
+  async function handleBuy() {
+    if (!selected) return;
+    setBuyError(null);
+    setBuying(true);
+    try {
+      if (!isSupabaseConfigured()) {
+        setBuyError(p.purchaseFailed);
+        return;
+      }
+      await purchasePlan(createClient(), selected.id);
+      setSelected(null);
+      push(p.purchaseSuccess, "success");
+      router.push("/tasks");
+    } catch (e) {
+      const message = String((e as { message?: string } | null)?.message ?? "");
+      if (message.includes("insufficient_balance")) {
+        setBuyError(p.insufficient);
+      } else if (message.includes("plan_not_found") || message.includes("plan_unavailable")) {
+        setBuyError(p.unavailable);
+      } else {
+        setBuyError(p.purchaseFailed);
+      }
+    } finally {
+      setBuying(false);
+    }
+  }
 
   const loading = plans === null;
 
@@ -149,7 +215,7 @@ export default function PlansPage() {
           {Array.from({ length: 8 }).map((_, i) => (
             <div
               key={i}
-              className="h-[280px] rounded-[1.5rem] border border-white bg-white/70 shadow-card animate-pulse-soft"
+              className="h-[320px] rounded-[1.5rem] border border-white bg-white/70 shadow-card animate-pulse-soft"
             />
           ))}
         </div>
@@ -212,7 +278,7 @@ export default function PlansPage() {
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 mb-4">
+                  <div className="grid grid-cols-2 gap-2 mb-3">
                     <div className="rounded-xl border border-line/70 bg-white px-2.5 py-2">
                       <p className="text-[10px] font-semibold text-slate mb-0.5">{p.dailyReturn}</p>
                       <p className="text-sm font-extrabold text-accent">+{formatAmount(daily)}</p>
@@ -223,7 +289,19 @@ export default function PlansPage() {
                     </div>
                   </div>
 
-                  <p className="mt-auto text-[11px] leading-relaxed text-slate">{tagline}</p>
+                  <p className="mb-4 text-[11px] leading-relaxed text-slate">{tagline}</p>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelected(plan);
+                      setBuyError(null);
+                    }}
+                    disabled={price <= 0}
+                    className="btn-gradient mt-auto w-full disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {p.buy}
+                  </button>
                 </div>
               </article>
             );
@@ -248,6 +326,92 @@ export default function PlansPage() {
       <p className="mt-5 text-center text-xs leading-relaxed text-slate/80 max-w-2xl mx-auto">
         {p.footnote}
       </p>
+
+      {/* Purchase confirmation */}
+      {selected ? (
+        <div
+          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-navy/45 p-4 backdrop-blur-sm"
+          onClick={() => {
+            if (!buying) closeDialog();
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="purchase-title"
+            onClick={(event) => event.stopPropagation()}
+            className="w-full max-w-md overflow-hidden rounded-[1.75rem] border border-white bg-white shadow-panel"
+          >
+            <div className="relative overflow-hidden bg-gradient-to-br from-[#1e3a8a] via-navy to-[#0b1120] px-5 py-4">
+              <div className="absolute -top-16 -right-16 h-40 w-40 rounded-full bg-gradient-to-bl from-primary/50 to-transparent blur-2xl" />
+              <div className="relative flex items-center gap-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-white">
+                  {GemIcon}
+                </span>
+                <div>
+                  <h2 id="purchase-title" className="text-base font-extrabold text-white">
+                    {p.confirmTitle}
+                  </h2>
+                  <p className="text-[11px] text-slate-300">{selected.name}</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="p-5">
+              <p className="text-[13px] text-slate leading-relaxed mb-4">{p.confirmDesc}</p>
+
+              <dl className="space-y-2 rounded-2xl bg-pale/70 p-3.5 mb-4">
+                {[
+                  { label: p.price, value: formatUSDT(selectedPrice) },
+                  { label: p.dailyReturn, value: `+${formatUSDT(selectedDaily)}` },
+                  { label: p.statTerm, value: `${selectedDays} ${p.dayUnit}` },
+                  { label: p.totalReturn, value: `+${formatUSDT(selectedDaily * selectedDays)}` },
+                  { label: p.balanceLabel, value: formatUSDT(balance) },
+                ].map((row) => (
+                  <div key={row.label} className="flex items-center justify-between gap-3">
+                    <dt className="text-xs font-semibold text-slate">{row.label}</dt>
+                    <dd className="text-sm font-bold text-navy">{row.value}</dd>
+                  </div>
+                ))}
+              </dl>
+
+              {!enoughBalance && !account.loading ? (
+                <p className="mb-3 rounded-xl border border-amber-500/30 bg-amber-500/[0.08] px-3.5 py-2.5 text-xs font-medium text-amber-700">
+                  {p.insufficient}
+                </p>
+              ) : null}
+
+              {buyError ? (
+                <p
+                  role="alert"
+                  className="mb-3 rounded-xl border border-red-500/30 bg-red-500/[0.06] px-3.5 py-2.5 text-sm font-medium text-red-600"
+                >
+                  {buyError}
+                </p>
+              ) : null}
+
+              <div className="flex gap-2.5">
+                <button
+                  type="button"
+                  onClick={closeDialog}
+                  disabled={buying}
+                  className="btn-secondary flex-1 disabled:opacity-60"
+                >
+                  {p.cancel}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleBuy}
+                  disabled={buying || (!enoughBalance && !account.loading)}
+                  className="btn-gradient flex-1 whitespace-nowrap text-sm disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {buying ? p.processing : p.confirmBuy}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

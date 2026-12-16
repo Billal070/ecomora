@@ -11,12 +11,13 @@ import {
   type LedgerEntry,
 } from "@/lib/supabase/queries";
 
-type Filter = "all" | "deposits" | "withdrawals" | "income";
+type Filter = "all" | "deposits" | "withdrawals" | "purchases" | "income";
 
 const KIND_GROUPS: Record<Filter, string[] | null> = {
   all: null,
   deposits: ["deposit"],
   withdrawals: ["withdrawal"],
+  purchases: ["investment"],
   income: ["earning", "commission", "reward"],
 };
 
@@ -51,6 +52,11 @@ const kindIcon: Record<string, React.ReactNode> = {
       <path strokeLinecap="round" strokeLinejoin="round" d="M10.343 3.94c.09-.542.56-.94 1.11-.94h1.093c.55 0 1.02.398 1.11.94l.149.894c.07.424.384.764.78.93.398.164.855.142 1.205-.108l.737-.527a1.125 1.125 0 011.378.378l.762 1.101a1.125 1.125 0 01-.143 1.41l-.627.565a1.875 1.875 0 00-.344 2.026l.314.71c.2.45-.045.964-.523 1.062l-.884.182c-.48.099-.836.53-.836 1.02v.285c0 .621-.504 1.125-1.125 1.125h-1.093c-.55 0-1.02-.398-1.11-.94l-.149-.894a1.875 1.875 0 00-.78-.93 1.875 1.875 0 00-1.205-.108l-.738.527a1.125 1.125 0 01-1.377-.378l-.762-1.101a1.125 1.125 0 01.143-1.41l.627-.565a1.875 1.875 0 00.344-2.026l-.314-.71c-.2-.45.045-.964.523-1.062l.884-.182c.48-.099.836-.53.836-1.02V5.065c0-.621.504-1.125 1.125-1.125h.001zM12 15a3 3 0 100-6 3 3 0 000 6z" />
     </svg>
   ),
+  investment: (
+    <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M6 3.75h12l3 5.25-9 11.25L3 9l3-5.25zM3 9h18M9 3.75L7.5 9l4.5 11.25L16.5 9 15 3.75" />
+    </svg>
+  ),
 };
 
 const kindTint: Record<string, string> = {
@@ -60,6 +66,7 @@ const kindTint: Record<string, string> = {
   commission: "from-primary to-primary-dark",
   reward: "from-accent to-accent/70",
   adjustment: "from-navy to-[#334155]",
+  investment: "from-primary to-secondary",
 };
 
 export default function RecordsPage() {
@@ -95,6 +102,7 @@ export default function RecordsPage() {
     { key: "all", label: r.all },
     { key: "deposits", label: r.deposits },
     { key: "withdrawals", label: r.withdrawals },
+    { key: "purchases", label: r.purchases },
     { key: "income", label: r.income },
   ] as const;
 
