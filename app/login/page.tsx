@@ -243,9 +243,9 @@ export default function LoginPage() {
             </div>
 
             <div className="flex justify-end">
-              <a href="#" className="text-sm font-medium text-primary hover:text-primary-dark transition-colors">
+              <Link href="/forgot-password" className="text-sm font-medium text-primary hover:text-primary-dark transition-colors">
                 Forgot Password?
-              </a>
+              </Link>
             </div>
 
             <button

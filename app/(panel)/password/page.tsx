@@ -4,15 +4,22 @@ import { useState } from "react";
 import { useLanguage } from "@/components/LanguageProvider";
 import { PageHeader } from "@/components/panel/ui";
 import { useToast } from "@/components/panel/Toast";
+import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
 function PasswordField({
   id,
   label,
+  value,
+  onChange,
+  autoComplete,
   showLabel,
   hideLabel,
 }: {
   id: string;
   label: string;
+  value: string;
+  onChange: (value: string) => void;
+  autoComplete: string;
   showLabel: string;
   hideLabel: string;
 }) {
@@ -26,7 +33,10 @@ function PasswordField({
         <input
           id={id}
           type={visible ? "text" : "password"}
-          autoComplete="new-password"
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          autoComplete={autoComplete}
+          required
           className="form-input pr-12"
           placeholder="••••••••"
         />
@@ -57,25 +67,115 @@ export default function PasswordPage() {
   const { push } = useToast();
   const p = t.panel.password;
 
+  const [current, setCurrent] = useState("");
+  const [next, setNext] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  async function handleSubmit(event: React.FormEvent) {
+    event.preventDefault();
+
+    if (!isSupabaseConfigured()) {
+      push(p.notConfigured, "error");
+      return;
+    }
+    if (next.length < 8) {
+      push(p.tooShort, "error");
+      return;
+    }
+    if (next !== confirm) {
+      push(p.mismatch, "error");
+      return;
+    }
+    if (next === current) {
+      push(p.sameAsCurrent, "error");
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const supabase = createClient();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      if (!user?.email) {
+        push(p.notSignedIn, "error");
+        return;
+      }
+
+      // Re-authenticate first so a wrong current password never changes anything.
+      const { error: verifyError } = await supabase.auth.signInWithPassword({
+        email: user.email,
+        password: current,
+      });
+      if (verifyError) {
+        push(p.wrongCurrent, "error");
+        return;
+      }
+
+      const { error } = await supabase.auth.updateUser({ password: next });
+      if (error) {
+        push(error.message, "error");
+        return;
+      }
+
+      push(p.updated, "success");
+      setCurrent("");
+      setNext("");
+      setConfirm("");
+    } catch {
+      push(p.failed, "error");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   return (
     <div>
       <PageHeader eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
 
       <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          push(p.savePending, "info");
-        }}
+        onSubmit={handleSubmit}
         className="rounded-[1.75rem] border border-white bg-white/90 shadow-card-elevated p-6 sm:p-8 backdrop-blur-sm relative overflow-hidden max-w-xl"
       >
         <div className="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
         <div className="space-y-5">
-          <PasswordField id="current-password" label={p.current} showLabel={p.showPassword} hideLabel={p.hidePassword} />
-          <PasswordField id="new-password" label={p.new} showLabel={p.showPassword} hideLabel={p.hidePassword} />
-          <PasswordField id="confirm-password" label={p.confirm} showLabel={p.showPassword} hideLabel={p.hidePassword} />
+          <PasswordField
+            id="current-password"
+            label={p.current}
+            value={current}
+            onChange={setCurrent}
+            autoComplete="current-password"
+            showLabel={p.showPassword}
+            hideLabel={p.hidePassword}
+          />
+          <PasswordField
+            id="new-password"
+            label={p.new}
+            value={next}
+            onChange={setNext}
+            autoComplete="new-password"
+            showLabel={p.showPassword}
+            hideLabel={p.hidePassword}
+          />
+          <PasswordField
+            id="confirm-password"
+            label={p.confirm}
+            value={confirm}
+            onChange={setConfirm}
+            autoComplete="new-password"
+            showLabel={p.showPassword}
+            hideLabel={p.hidePassword}
+          />
         </div>
-        <button type="submit" className="btn-gradient w-full mt-7">
-          {p.save}
+        <p className="mt-4 text-xs text-slate">{p.hint}</p>
+        <button
+          type="submit"
+          disabled={saving}
+          className="btn-gradient w-full mt-5 disabled:cursor-wait disabled:opacity-70"
+        >
+          {saving ? p.saving : p.save}
         </button>
       </form>
     </div>
