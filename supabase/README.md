@@ -102,6 +102,12 @@ In the Supabase Dashboard open the **SQL Editor** and run the files from
     create a request is `request_deposit(method_id, amount, tx_hash)`, which
     validates the method, the amount range, the hash format, duplicate
     hashes, 3 pending requests per user and a 60 second cooldown.
+13. **`013_deposit_binance.sql`** — Binance deposit channel:
+    `deposit_methods.method_type` (`crypto` | `binance`) with optional
+    `binance_id` / `binance_email`, and `deposit_requests.destination_type` /
+    `destination_value` snapshots. `request_deposit(...)` now takes the chosen
+    destination and requires it to be valid for the method (address for
+    crypto, Binance ID or email for Binance), keeping every 012 guard.
 
 All files are safe on a fresh project (`IF NOT EXISTS` / `DROP ... IF
 EXISTS` guards) and safe to apply in order on a database where earlier

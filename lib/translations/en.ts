@@ -355,6 +355,14 @@ const en = {
       tooManyPending: "You already have 3 pending requests. Wait for them to be reviewed.",
       rateLimited: "Please wait a minute before submitting another request.",
       methodUnavailable: "This deposit method is no longer available. Pick another one.",
+      binanceTitle: "Binance deposit",
+      binanceIdLabel: "Binance ID",
+      binanceEmailLabel: "Binance email",
+      binanceWarning:
+        "Send {asset} to this Binance account, then paste the transaction id below.",
+      destinationRequired: "Choose Binance ID or Binance email first.",
+      destinationUnavailable: "That Binance destination is not available. Choose the other one.",
+      destinationInvalid: "This destination is not valid for the selected method.",
     },
     withdraw: {
       eyebrow: "Withdraw Funds",

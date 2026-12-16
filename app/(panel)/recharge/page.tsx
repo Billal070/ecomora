@@ -45,6 +45,7 @@ export default function RechargePage() {
   const [failed, setFailed] = useState(false);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [destinationType, setDestinationType] = useState<"binance_id" | "binance_email">("binance_id");
   const [amount, setAmount] = useState("");
   const [txHash, setTxHash] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -54,6 +55,31 @@ export default function RechargePage() {
     () => (methods ?? []).find((method) => method.id === selectedId) ?? null,
     [methods, selectedId]
   );
+
+  // A Binance method can be funded through its ID or its email. Both are
+  // shown; the customer picks which one they are using for this transfer.
+  const binanceDestinations = useMemo(() => {
+    if (!selected || selected.method_type !== "binance") return [];
+    const list: { key: "binance_id" | "binance_email"; label: string; value: string }[] = [];
+    if (selected.binance_id) {
+      list.push({ key: "binance_id", label: r.binanceIdLabel, value: selected.binance_id });
+    }
+    if (selected.binance_email) {
+      list.push({ key: "binance_email", label: r.binanceEmailLabel, value: selected.binance_email });
+    }
+    return list;
+  }, [selected, r.binanceIdLabel, r.binanceEmailLabel]);
+
+  const activeDestination =
+    binanceDestinations.find((item) => item.key === destinationType) ?? binanceDestinations[0] ?? null;
+
+  function chooseMethod(method: DepositMethodRow) {
+    setSelectedId(method.id);
+    setFormError(null);
+    if (method.method_type === "binance") {
+      setDestinationType(method.binance_id ? "binance_id" : "binance_email");
+    }
+  }
 
   const loadHistory = useCallback(async () => {
     const rows = await fetchMyDepositRequests(createClient());
@@ -108,6 +134,9 @@ export default function RechargePage() {
     if (raw.includes("amount_above_max")) return r.amountAboveMax;
     if (raw.includes("invalid_tx_hash") || raw.includes("tx_hash_required")) return r.txInvalid;
     if (raw.includes("invalid_amount")) return r.amountInvalid;
+    if (raw.includes("destination_required")) return r.destinationRequired;
+    if (raw.includes("destination_unavailable")) return r.destinationUnavailable;
+    if (raw.includes("invalid_destination")) return r.destinationInvalid;
     if (raw.includes("method_unavailable")) return r.methodUnavailable;
     return r.submitFailed;
   }
@@ -139,6 +168,8 @@ export default function RechargePage() {
         methodId: selected.id,
         amount: parsed,
         txHash,
+        destinationType:
+          selected.method_type === "binance" ? (activeDestination?.key ?? null) : null,
       });
       setAmount("");
       setTxHash("");
@@ -201,10 +232,7 @@ export default function RechargePage() {
                     type="button"
                     role="radio"
                     aria-checked={active}
-                    onClick={() => {
-                      setSelectedId(method.id);
-                      setFormError(null);
-                    }}
+                    onClick={() => chooseMethod(method)}
                     className={`relative overflow-hidden rounded-2xl border p-4 text-left transition-all ${
                       active
                         ? "border-primary bg-primary/[0.06] shadow-card"
@@ -246,22 +274,87 @@ export default function RechargePage() {
 
             {selected ? (
               <>
-                <h2 className="text-base font-bold text-navy mb-3">{r.addressTitle}</h2>
-                <div className="rounded-2xl border border-primary/20 bg-pale/60 p-4 mb-2">
-                  <div className="flex items-start justify-between gap-3">
-                    <p className="break-all font-mono text-sm font-bold text-navy">{selected.address}</p>
-                    <button
-                      type="button"
-                      onClick={() => copyAddress(selected.address)}
-                      className="shrink-0 rounded-lg bg-primary/10 px-2.5 py-1.5 text-[11px] font-bold text-primary transition-colors hover:bg-primary/15"
+                {selected.method_type === "binance" ? (
+                  <>
+                    <h2 className="text-base font-bold text-navy mb-3">{r.binanceTitle}</h2>
+                    <div
+                      className="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-2"
+                      role="radiogroup"
+                      aria-label={r.binanceTitle}
                     >
-                      {r.copyAddress}
-                    </button>
-                  </div>
-                </div>
-                <p className="mb-5 rounded-xl border border-amber-500/30 bg-amber-500/[0.08] px-3.5 py-2.5 text-xs font-medium leading-relaxed text-amber-700">
-                  {r.networkWarning.replace("{asset}", selected.asset).replace("{network}", selected.network)}
-                </p>
+                      {binanceDestinations.map((destination) => {
+                        const active = activeDestination?.key === destination.key;
+                        return (
+                          <button
+                            key={destination.key}
+                            type="button"
+                            role="radio"
+                            aria-checked={active}
+                            onClick={() => {
+                              setDestinationType(destination.key);
+                              setFormError(null);
+                            }}
+                            className={`rounded-2xl border p-3 text-left transition-all ${
+                              active
+                                ? "border-primary bg-primary/[0.06] shadow-card"
+                                : "border-line/70 bg-surface hover:border-primary/30"
+                            }`}
+                          >
+                            <span className="block text-[10px] font-bold uppercase tracking-wider text-slate">
+                              {destination.label}
+                            </span>
+                            <span className="mt-0.5 block break-all font-mono text-sm font-bold text-navy">
+                              {destination.value}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {activeDestination ? (
+                      <div className="rounded-2xl border border-primary/20 bg-pale/60 p-4 mb-2">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="text-[10px] font-bold uppercase tracking-wider text-slate">
+                              {activeDestination.label}
+                            </p>
+                            <p className="break-all font-mono text-sm font-bold text-navy">
+                              {activeDestination.value}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => copyAddress(activeDestination.value)}
+                            className="shrink-0 rounded-lg bg-primary/10 px-2.5 py-1.5 text-[11px] font-bold text-primary transition-colors hover:bg-primary/15"
+                          >
+                            {r.copyAddress}
+                          </button>
+                        </div>
+                      </div>
+                    ) : null}
+                    <p className="mb-5 rounded-xl border border-amber-500/30 bg-amber-500/[0.08] px-3.5 py-2.5 text-xs font-medium leading-relaxed text-amber-700">
+                      {r.binanceWarning.replace("{asset}", selected.asset)}
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <h2 className="text-base font-bold text-navy mb-3">{r.addressTitle}</h2>
+                    <div className="rounded-2xl border border-primary/20 bg-pale/60 p-4 mb-2">
+                      <div className="flex items-start justify-between gap-3">
+                        <p className="break-all font-mono text-sm font-bold text-navy">{selected.address}</p>
+                        <button
+                          type="button"
+                          onClick={() => copyAddress(selected.address)}
+                          className="shrink-0 rounded-lg bg-primary/10 px-2.5 py-1.5 text-[11px] font-bold text-primary transition-colors hover:bg-primary/15"
+                        >
+                          {r.copyAddress}
+                        </button>
+                      </div>
+                    </div>
+                    <p className="mb-5 rounded-xl border border-amber-500/30 bg-amber-500/[0.08] px-3.5 py-2.5 text-xs font-medium leading-relaxed text-amber-700">
+                      {r.networkWarning.replace("{asset}", selected.asset).replace("{network}", selected.network)}
+                    </p>
+                  </>
+                )}
                 {selected.instructions ? (
                   <p className="mb-5 text-xs leading-relaxed text-slate">{selected.instructions}</p>
                 ) : null}
@@ -366,6 +459,16 @@ export default function RechargePage() {
                     <p className="truncate font-mono text-[11px] text-slate/90">
                       tx {shortHash(row.tx_hash)}
                     </p>
+                    {row.destination_value ? (
+                      <p className="truncate text-[11px] text-slate/90">
+                        {row.destination_type === "binance_id"
+                          ? r.binanceIdLabel
+                          : row.destination_type === "binance_email"
+                            ? r.binanceEmailLabel
+                            : r.addressTitle}
+                        : {row.destination_value}
+                      </p>
+                    ) : null}
                     <p className="text-[10px] text-slate/80">{formatDate(row.created_at)}</p>
                     {row.admin_note ? (
                       <p className="mt-1 text-[11px] italic text-slate">

@@ -357,6 +357,14 @@ const bn: Translations = {
       tooManyPending: "আপনার ইতিমধ্যে ৩টি মুলতুবি অনুরোধ আছে। পর্যালোচনার জন্য অপেক্ষা করুন।",
       rateLimited: "আরেকটি অনুরোধ দেওয়ার আগে এক মিনিট অপেক্ষা করুন।",
       methodUnavailable: "এই ডিপোজিট মাধ্যমটি আর নেই। অন্য একটি বেছে নিন।",
+      binanceTitle: "বাইন্যান্স ডিপোজিট",
+      binanceIdLabel: "বাইন্যান্স আইডি",
+      binanceEmailLabel: "বাইন্যান্স ইমেইল",
+      binanceWarning:
+        "এই বাইন্যান্স অ্যাকাউন্টে {asset} পাঠান, তারপর নিচে লেনদেন আইডি পেস্ট করুন।",
+      destinationRequired: "আগে বাইন্যান্স আইডি বা ইমেইল বেছে নিন।",
+      destinationUnavailable: "এই বাইন্যান্স গন্তব্যটি নেই। অন্যটি বেছে নিন।",
+      destinationInvalid: "নির্বাচিত মাধ্যমের জন্য এই গন্তব্য সঠিক নয়।",
     },
     withdraw: {
       eyebrow: "ফান্ড উত্তোলন",

@@ -163,6 +163,9 @@ export interface DepositMethodRow {
   min_amount: number | string;
   max_amount: number | string | null;
   sort_order: number | string;
+  method_type: "crypto" | "binance";
+  binance_id: string | null;
+  binance_email: string | null;
 }
 
 export interface DepositRequestRow {
@@ -176,6 +179,8 @@ export interface DepositRequestRow {
   reviewed_at: string | null;
   created_at: string;
   method_id: string | null;
+  destination_type: string | null;
+  destination_value: string | null;
 }
 
 // Active deposit channels configured by an admin (migration 012). Addresses
@@ -183,7 +188,9 @@ export interface DepositRequestRow {
 export async function fetchDepositMethods(supabase: SupabaseClient): Promise<DepositMethodRow[]> {
   const { data, error } = await supabase
     .from("deposit_methods")
-    .select("id, label, asset, network, address, instructions, min_amount, max_amount, sort_order")
+    .select(
+      "id, label, asset, network, address, instructions, min_amount, max_amount, sort_order, method_type, binance_id, binance_email"
+    )
     .eq("is_active", true)
     .order("sort_order", { ascending: true })
     .order("created_at", { ascending: true });
@@ -197,7 +204,9 @@ export async function fetchMyDepositRequests(
 ): Promise<DepositRequestRow[]> {
   const { data, error } = await supabase
     .from("deposit_requests")
-    .select("id, amount, asset, network, tx_hash, status, admin_note, reviewed_at, created_at, method_id")
+    .select(
+      "id, amount, asset, network, tx_hash, status, admin_note, reviewed_at, created_at, method_id, destination_type, destination_value"
+    )
     .order("created_at", { ascending: false })
     .limit(limit);
   if (error) throw error;
@@ -205,15 +214,22 @@ export async function fetchMyDepositRequests(
 }
 
 // The only client path that creates a deposit request: the database validates
-// the method, amount, tx hash format, duplicates, pending limit and cooldown.
+// the method, destination, amount, tx hash format, duplicates, pending limit
+// and cooldown.
 export async function requestDeposit(
   supabase: SupabaseClient,
-  input: { methodId: string; amount: number; txHash: string }
+  input: {
+    methodId: string;
+    amount: number;
+    txHash: string;
+    destinationType?: "binance_id" | "binance_email" | null;
+  }
 ): Promise<string> {
   const { data, error } = await supabase.rpc("request_deposit", {
     p_method_id: input.methodId,
     p_amount: input.amount,
     p_tx_hash: input.txHash.trim(),
+    p_destination_type: input.destinationType ?? null,
   });
   if (error) throw error;
   return String(data);
