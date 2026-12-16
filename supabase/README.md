@@ -83,6 +83,15 @@ In the Supabase Dashboard open the **SQL Editor** and run the files from
     balance (settled ledger minus pending withdrawals), creates an `active`
     investment and writes the matching negative ledger entry in one
     transaction. Clients can never write investments or ledger rows directly.
+11. **`011_admin_control.sql`** — admin panel backend: `is_admin()` plus admin
+    SELECT policies on profiles, requests, investments, ledger and plans;
+    review RPCs `admin_review_deposit`, `admin_review_withdrawal`,
+    `admin_adjust_balance`, `admin_set_plan`; roster RPCs
+    (`admin_list_admins`, `admin_add_admin`, `admin_remove_admin`); dashboard
+    totals (`admin_overview`) and `admin_user_list` with balances. Every RPC
+    re-checks the roster and writes the ledger atomically. The owner account
+    (`noobdevs007@gmail.com`) is added to the roster if it exists; all
+    customer data is untouched.
 
 All files are safe on a fresh project (`IF NOT EXISTS` / `DROP ... IF
 EXISTS` guards) and safe to apply in order on a database where earlier

@@ -1,9 +1,11 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLanguage } from "../LanguageProvider";
 import LanguageToggle from "../LanguageToggle";
+import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
 const homeIcon = (
   <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor">
@@ -32,6 +34,24 @@ const profileIcon = (
 export default function PanelNav() {
   const { t } = useLanguage();
   const pathname = usePathname();
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  // Admin entry point: shown only when the signed-in account is on the roster.
+  useEffect(() => {
+    if (!isSupabaseConfigured()) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const { data } = await createClient().rpc("is_admin");
+        if (!cancelled) setIsAdmin(Boolean(data));
+      } catch {
+        // Not an admin (or offline): simply keep the link hidden.
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const tabs = [
     { href: "/home", label: t.panel.nav.home, icon: homeIcon },
@@ -81,6 +101,21 @@ export default function PanelNav() {
           </nav>
 
           <div className="flex items-center gap-3">
+            {isAdmin ? (
+              <Link
+                href="/admin"
+                className="hidden items-center gap-1.5 rounded-full bg-navy px-3 py-1.5 text-xs font-bold text-white shadow-md shadow-navy/20 transition-opacity hover:opacity-90 md:inline-flex"
+              >
+                <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751A11.959 11.959 0 0112 2.714z"
+                  />
+                </svg>
+                Admin
+              </Link>
+            ) : null}
             <LanguageToggle />
           </div>
         </div>
