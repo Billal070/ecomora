@@ -93,8 +93,78 @@ function ActiveTaskCard({ investment }: { investment: ActiveInvestment }) {
   );
 }
 
-export default function TasksPage() {
+// One compact card per purchased package. A user can own several packages at
+// once (the same one more than once too), so this is rendered in a grid.
+function PurchasedPlanCard({ investment }: { investment: ActiveInvestment }) {
   const { t } = useLanguage();
+  const tt = t.panel.tasks;
+
+  const daily = toNumber(investment.daily_return);
+  const days = Math.max(1, Math.round(toNumber(investment.duration_days) || 30));
+  const credited = Math.min(days, Math.max(0, Math.round(toNumber(investment.days_credited))));
+  const earned = daily * credited;
+  const completed = investment.status === "completed" || credited >= days;
+  const progress = Math.min(100, Math.round((credited / days) * 100));
+
+  const started = investment.starts_at
+    ? new Date(investment.starts_at).toLocaleDateString()
+    : "—";
+  const expiry = investment.ends_at
+    ? new Date(investment.ends_at).toLocaleDateString()
+    : "—";
+
+  return (
+    <div className="rounded-[1.5rem] border border-white bg-white/90 shadow-card p-5 backdrop-blur-sm">
+      <div className="mb-3 flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className="truncate text-base font-bold text-navy">{investment.plan_name}</h3>
+          <p className="mt-0.5 text-[11px] font-semibold text-slate">
+            {tt.invested}: {formatUSDT(toNumber(investment.price_paid))}
+          </p>
+        </div>
+        <span
+          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold ${
+            completed ? "bg-primary/10 text-primary" : "bg-accent/10 text-accent"
+          }`}
+        >
+          <span className={`h-1.5 w-1.5 rounded-full ${completed ? "bg-primary" : "bg-accent"}`} />
+          {completed ? tt.completed : tt.active}
+        </span>
+      </div>
+
+      <div className="mb-3 grid grid-cols-2 gap-2">
+        <div className="rounded-xl bg-pale/70 px-3 py-2">
+          <p className="mb-0.5 text-[10px] font-semibold text-slate">{tt.dailyEarning}</p>
+          <p className="text-sm font-bold text-navy">{formatUSDT(daily)}</p>
+        </div>
+        <div className="rounded-xl bg-pale/70 px-3 py-2">
+          <p className="mb-0.5 text-[10px] font-semibold text-slate">{tt.totalEarned}</p>
+          <p className="text-sm font-bold text-accent">{formatUSDT(earned)}</p>
+        </div>
+      </div>
+
+      <div>
+        <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold">
+          <span className="text-slate">{tt.progress}</span>
+          <span className="text-navy">
+            {credited} / {days} {t.panel.plans.dayUnit}
+          </span>
+        </div>
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-pale">
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-primary to-secondary"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+        <p className="mt-1.5 text-[11px] text-slate">
+          {tt.started}: {started} · {tt.expiry}: {expiry}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+export default function TasksPage() {  const { t } = useLanguage();
   const tt = t.panel.tasks;
   const [tab, setTab] = useState<"tasks" | "plans">("tasks");
   const [income, setIncome] = useState<{ total: number; today: number } | null>(null);
@@ -215,7 +285,11 @@ export default function TasksPage() {
                 : "text-slate hover:text-navy"
             }`}
           >
-            {key === "tasks" ? tt.tabTasks : tt.tabPlans}
+            {key === "tasks"
+              ? tt.tabTasks
+              : activeInvestments.length > 0
+                ? `${tt.tabPlans} (${activeInvestments.length})`
+                : tt.tabPlans}
           </button>
         ))}
       </div>
@@ -249,15 +323,78 @@ export default function TasksPage() {
             ))}
           </div>
         )
-      ) : (
-        <div className="rounded-[1.75rem] border border-white bg-white/90 shadow-card-elevated p-6 sm:p-8 backdrop-blur-sm relative overflow-hidden">
-          <div className="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
-          <h2 className="text-xl font-bold text-navy mb-1">{tt.plansTabTitle}</h2>
-          <p className="text-slate mb-5">{tt.plansTabDesc}</p>
-          <Link href="/plans" className="btn-secondary">
+      ) : investments === null ? (
+        <div className="grid gap-4 sm:grid-cols-2" aria-hidden="true">
+          {[0, 1].map((i) => (
+            <div
+              key={i}
+              className="h-[220px] rounded-[1.5rem] border border-white bg-white/70 shadow-card animate-pulse-soft"
+            />
+          ))}
+        </div>
+      ) : activeInvestments.length === 0 ? (
+        <div className="rounded-[1.75rem] border border-white bg-white/90 shadow-card-elevated px-6 py-12 sm:py-14 backdrop-blur-sm text-center">
+          <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+            <svg className="h-7 w-7" fill="none" viewBox="0 0 24 24" strokeWidth={1.6} stroke="currentColor">
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"
+              />
+            </svg>
+          </span>
+          <h2 className="text-lg font-bold text-navy">{tt.noPlansTitle}</h2>
+          <p className="mx-auto mt-1 max-w-sm text-sm text-slate">{tt.noPlansDesc}</p>
+          <Link href="/plans" className="btn-gradient mt-6 inline-flex">
             {tt.viewPlans}
           </Link>
         </div>
+      ) : (
+        <>
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-bold text-navy">{tt.purchasedTitle}</h2>
+              <p className="text-sm text-slate">{tt.purchasedDesc}</p>
+            </div>
+            <Link href="/plans" className="btn-secondary text-sm">
+              {tt.buyMore}
+            </Link>
+          </div>
+
+          <div className="mb-4 grid grid-cols-3 gap-2 sm:gap-3">
+            {[
+              { label: tt.ownedCount, value: String(activeInvestments.length) },
+              {
+                label: tt.totalInvested,
+                value: formatUSDT(
+                  activeInvestments.reduce((acc, row) => acc + toNumber(row.price_paid), 0)
+                ),
+              },
+              {
+                label: tt.dailyIncome,
+                value: formatUSDT(
+                  activeInvestments.reduce((acc, row) => acc + toNumber(row.daily_return), 0)
+                ),
+              },
+            ].map((stat) => (
+              <div
+                key={stat.label}
+                className="rounded-2xl border border-line/60 bg-white/80 px-3 py-2.5 backdrop-blur-sm"
+              >
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate">
+                  {stat.label}
+                </p>
+                <p className="mt-0.5 truncate text-sm font-extrabold text-navy">{stat.value}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            {activeInvestments.map((investment) => (
+              <PurchasedPlanCard key={investment.id} investment={investment} />
+            ))}
+          </div>
+        </>
       )}
     </div>
   );
