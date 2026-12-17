@@ -113,6 +113,11 @@ In the Supabase Dashboard open the **SQL Editor** and run the files from
     method (TRON address, numeric Binance ID, email), caps open requests at 3
     with a 60 second cooldown, and makes "mark paid" reserve-aware so an admin
     payout can never overdraw the balance. Records `reviewed_by`.
+15. **`015_payout_accounts.sql`** — saved payout destinations: up to two
+    accounts per user (USDT TRC20 address, Binance ID or Binance email).
+    Customers can only read their own rows; `save_payout_account()` and
+    `delete_payout_account()` validate the destination exactly like a
+    withdrawal and enforce the two-account limit under a profile row lock.
 
 All files are safe on a fresh project (`IF NOT EXISTS` / `DROP ... IF
 EXISTS` guards) and safe to apply in order on a database where earlier

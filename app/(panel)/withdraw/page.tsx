@@ -1,16 +1,19 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { useLanguage } from "@/components/LanguageProvider";
 import { PageHeader, AmountSkeleton, DataError } from "@/components/panel/ui";
 import { useToast } from "@/components/panel/Toast";
 import { useAccountSummary } from "@/components/panel/use-account";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import {
+  fetchMyPayoutAccounts,
   fetchMyWithdrawalRequests,
   formatUSDT,
   submitWithdrawalRequest,
   toNumber,
+  type PayoutAccountRow,
   type WithdrawalMethod,
   type WithdrawalRequest,
 } from "@/lib/supabase/queries";
@@ -58,6 +61,8 @@ export default function WithdrawPage() {
 
   const [requests, setRequests] = useState<WithdrawalRequest[] | null>(null);
   const [requestsFailed, setRequestsFailed] = useState(false);
+  const [savedAccounts, setSavedAccounts] = useState<PayoutAccountRow[]>([]);
+  const [savedId, setSavedId] = useState("");
 
   const loadRequests = useCallback(async () => {
     try {
@@ -88,6 +93,22 @@ export default function WithdrawPage() {
           setRequests([]);
           setRequestsFailed(true);
         }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      if (!isSupabaseConfigured()) return;
+      try {
+        const rows = await fetchMyPayoutAccounts(createClient());
+        if (!cancelled) setSavedAccounts(rows);
+      } catch {
+        // Saved accounts are a shortcut only; the form still works without them.
       }
     })();
     return () => {
@@ -131,6 +152,21 @@ export default function WithdrawPage() {
       return /^[0-9]{5,20}$/.test(value) ? null : w.invalidBinanceId;
     }
     return /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(value) ? null : w.invalidBinanceEmail;
+  }
+
+  const shortDestination = (value: string): string =>
+    value.length > 20 ? `${value.slice(0, 8)}…${value.slice(-6)}` : value;
+
+  function handleSavedChange(id: string) {
+    setSavedId(id);
+    setFormError(null);
+    const account = savedAccounts.find((row) => row.id === id);
+    if (account) {
+      setMethod(account.method);
+      setDestination(account.destination);
+    } else {
+      setDestination("");
+    }
   }
 
   async function handleSubmit() {
@@ -257,6 +293,39 @@ export default function WithdrawPage() {
           </div>
           <p className="mb-4 text-[11px] text-slate">{w.minHint}</p>
 
+          <div className="mb-4">
+            <div className="flex items-center justify-between">
+              <label htmlFor="withdraw-saved" className="form-label">
+                {w.savedAccount}
+              </label>
+              <Link
+                href="/bank-account"
+                className="mb-1.5 text-[11px] font-bold text-primary hover:underline"
+              >
+                {w.manageAccounts}
+              </Link>
+            </div>
+            {savedAccounts.length > 0 ? (
+              <select
+                id="withdraw-saved"
+                value={savedId}
+                onChange={(event) => handleSavedChange(event.target.value)}
+                className="form-input text-sm"
+              >
+                <option value="">{w.savedNone}</option>
+                {savedAccounts.map((account) => (
+                  <option key={account.id} value={account.id}>
+                    {methodLabel(account.method)} · {shortDestination(account.destination)}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <p className="rounded-xl bg-pale/60 px-3.5 py-2.5 text-xs text-slate">
+                {w.savedNone}
+              </p>
+            )}
+          </div>
+
           <p className="form-label">{w.method}</p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4" role="radiogroup" aria-label={w.method}>
             {METHOD_KEYS.map((key) => {
@@ -269,6 +338,7 @@ export default function WithdrawPage() {
                   aria-checked={selected}
                   onClick={() => {
                     setMethod(key);
+                    setSavedId("");
                     setDestination("");
                     setFormError(null);
                   }}

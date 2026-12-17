@@ -264,6 +264,47 @@ export async function fetchMyWithdrawalRequests(
   return (data ?? []) as WithdrawalRequest[];
 }
 
+export interface PayoutAccountRow {
+  id: string;
+  method: WithdrawalMethod;
+  destination: string;
+  created_at: string;
+}
+
+// Saved payout destinations (migration 015). Clients can only read their own;
+// saving and deleting go through the validated RPCs.
+export async function fetchMyPayoutAccounts(
+  supabase: SupabaseClient
+): Promise<PayoutAccountRow[]> {
+  const { data, error } = await supabase
+    .from("payout_accounts")
+    .select("id, method, destination, created_at")
+    .order("created_at", { ascending: true });
+  if (error) throw error;
+  return (data ?? []) as PayoutAccountRow[];
+}
+
+export async function savePayoutAccount(
+  supabase: SupabaseClient,
+  method: WithdrawalMethod,
+  destination: string
+): Promise<string> {
+  const { data, error } = await supabase.rpc("save_payout_account", {
+    p_method: method,
+    p_destination: destination.trim(),
+  });
+  if (error) throw error;
+  return String(data);
+}
+
+export async function deletePayoutAccount(
+  supabase: SupabaseClient,
+  id: string
+): Promise<void> {
+  const { error } = await supabase.rpc("delete_payout_account", { p_id: id });
+  if (error) throw error;
+}
+
 // Creates a pending request through the server-side RPC, which validates the
 // minimum, the payout method, and the available balance. The request never
 // moves money by itself.
