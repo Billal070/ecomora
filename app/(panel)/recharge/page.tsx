@@ -311,29 +311,23 @@ export default function RechargePage() {
                       })}
                     </div>
                     {activeDestination ? (
-                      <div className="rounded-2xl border border-primary/20 bg-pale/60 p-4 mb-2">
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="min-w-0">
-                            <p className="text-[10px] font-bold uppercase tracking-wider text-slate">
-                              {activeDestination.label}
-                            </p>
-                            <p className="break-all font-mono text-sm font-bold text-navy">
-                              {activeDestination.value}
-                            </p>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => copyAddress(activeDestination.value)}
-                            className="shrink-0 rounded-lg bg-primary/10 px-2.5 py-1.5 text-[11px] font-bold text-primary transition-colors hover:bg-primary/15"
-                          >
-                            {r.copyAddress}
-                          </button>
-                        </div>
+                      <div className="mb-5 flex items-start justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/[0.08] px-3.5 py-2.5">
+                        <p className="text-xs font-medium leading-relaxed text-amber-700">
+                          {r.binanceWarning.replace("{asset}", selected.asset)}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => copyAddress(activeDestination.value)}
+                          className="shrink-0 rounded-lg bg-amber-500/15 px-2.5 py-1 text-[11px] font-bold text-amber-700 transition-colors hover:bg-amber-500/25"
+                        >
+                          {r.copyAddress}
+                        </button>
                       </div>
-                    ) : null}
-                    <p className="mb-5 rounded-xl border border-amber-500/30 bg-amber-500/[0.08] px-3.5 py-2.5 text-xs font-medium leading-relaxed text-amber-700">
-                      {r.binanceWarning.replace("{asset}", selected.asset)}
-                    </p>
+                    ) : (
+                      <p className="mb-5 rounded-xl border border-amber-500/30 bg-amber-500/[0.08] px-3.5 py-2.5 text-xs font-medium leading-relaxed text-amber-700">
+                        {r.binanceWarning.replace("{asset}", selected.asset)}
+                      </p>
+                    )}
                   </>
                 ) : (
                   <>

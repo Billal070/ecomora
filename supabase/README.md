@@ -108,6 +108,11 @@ In the Supabase Dashboard open the **SQL Editor** and run the files from
     `destination_value` snapshots. `request_deposit(...)` now takes the chosen
     destination and requires it to be valid for the method (address for
     crypto, Binance ID or email for Binance), keeping every 012 guard.
+14. **`014_withdrawal_hardening.sql`** — withdrawal audit fixes: rejects NaN /
+    negative / >2-decimal amounts, validates the destination per payout
+    method (TRON address, numeric Binance ID, email), caps open requests at 3
+    with a 60 second cooldown, and makes "mark paid" reserve-aware so an admin
+    payout can never overdraw the balance. Records `reviewed_by`.
 
 All files are safe on a fresh project (`IF NOT EXISTS` / `DROP ... IF
 EXISTS` guards) and safe to apply in order on a database where earlier

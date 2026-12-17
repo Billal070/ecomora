@@ -107,6 +107,32 @@ export default function WithdrawPage() {
   const statusLabel = (key: string): string =>
     (w.status as Record<string, string>)[key] ?? key;
 
+  // The destination field adapts to the payout method: a wallet address for
+  // crypto, the Binance ID or the Binance email otherwise.
+  const destinationLabel =
+    method === "usdt_trc20"
+      ? w.destinationAddress
+      : method === "binance_id"
+        ? w.destinationBinanceId
+        : w.destinationBinanceEmail;
+
+  const destinationPlaceholder =
+    method === "usdt_trc20"
+      ? w.addressPlaceholder
+      : method === "binance_id"
+        ? w.binanceIdPlaceholder
+        : w.binanceEmailPlaceholder;
+
+  function destinationProblem(value: string): string | null {
+    if (method === "usdt_trc20") {
+      return /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(value) ? null : w.invalidAddress;
+    }
+    if (method === "binance_id") {
+      return /^[0-9]{5,20}$/.test(value) ? null : w.invalidBinanceId;
+    }
+    return /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(value) ? null : w.invalidBinanceEmail;
+  }
+
   async function handleSubmit() {
     setFormError(null);
     const parsed = Number(amount);
@@ -118,8 +144,10 @@ export default function WithdrawPage() {
       setFormError(w.insufficient);
       return;
     }
-    if (destination.trim().length < 3) {
-      setFormError(w.invalidDestination);
+    const destinationValue = destination.trim();
+    const problem = destinationProblem(destinationValue);
+    if (problem) {
+      setFormError(problem);
       return;
     }
 
@@ -132,7 +160,7 @@ export default function WithdrawPage() {
       await submitWithdrawalRequest(createClient(), {
         amount: parsed,
         method,
-        destination,
+        destination: destinationValue,
       });
       setAmount("");
       setDestination("");
@@ -144,6 +172,10 @@ export default function WithdrawPage() {
         setFormError(w.insufficient);
       } else if (message.includes("below_minimum")) {
         setFormError(w.belowMin);
+      } else if (message.includes("too_many_pending")) {
+        setFormError(w.tooManyPending);
+      } else if (message.includes("rate_limited")) {
+        setFormError(w.rateLimited);
       } else if (message.includes("invalid_method") || message.includes("invalid_destination")) {
         setFormError(w.invalidDestination);
       } else {
@@ -237,6 +269,7 @@ export default function WithdrawPage() {
                   aria-checked={selected}
                   onClick={() => {
                     setMethod(key);
+                    setDestination("");
                     setFormError(null);
                   }}
                   className={`rounded-2xl border p-3 text-left transition-all ${
@@ -266,19 +299,26 @@ export default function WithdrawPage() {
           </div>
 
           <label htmlFor="withdraw-destination" className="form-label">
-            {w.destination}
+            {destinationLabel}
           </label>
           <input
             id="withdraw-destination"
-            type="text"
+            type={method === "binance_email" ? "email" : "text"}
+            inputMode={method === "binance_id" ? "numeric" : "text"}
+            maxLength={254}
             value={destination}
             onChange={(e) => {
               setDestination(e.target.value);
               setFormError(null);
             }}
-            placeholder={w.destinationPlaceholder}
-            className="form-input font-mono text-sm mb-4"
+            placeholder={destinationPlaceholder}
+            autoComplete="off"
+            spellCheck={false}
+            className="form-input font-mono text-sm mb-1.5"
           />
+          <p className="mb-4 text-[11px] text-slate">
+            {(w.methodHints as Record<string, string>)[method]}
+          </p>
 
           {formError ? (
             <p
