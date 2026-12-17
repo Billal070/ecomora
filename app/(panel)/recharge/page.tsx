@@ -277,57 +277,58 @@ export default function RechargePage() {
                 {selected.method_type === "binance" ? (
                   <>
                     <h2 className="text-base font-bold text-navy mb-3">{r.binanceTitle}</h2>
-                    <div
-                      className="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-2"
-                      role="radiogroup"
-                      aria-label={r.binanceTitle}
-                    >
-                      {binanceDestinations.map((destination) => {
-                        const active = activeDestination?.key === destination.key;
-                        return (
-                          <button
-                            key={destination.key}
-                            type="button"
-                            role="radio"
-                            aria-checked={active}
-                            onClick={() => {
-                              setDestinationType(destination.key);
-                              setFormError(null);
-                            }}
-                            className={`rounded-2xl border p-3 text-left transition-all ${
-                              active
-                                ? "border-primary bg-primary/[0.06] shadow-card"
-                                : "border-line/70 bg-surface hover:border-primary/30"
-                            }`}
-                          >
-                            <span className="block text-[10px] font-bold uppercase tracking-wider text-slate">
+
+                    {binanceDestinations.length > 1 ? (
+                      <div className="mb-2 flex gap-1.5" role="radiogroup" aria-label={r.binanceTitle}>
+                        {binanceDestinations.map((destination) => {
+                          const active = activeDestination?.key === destination.key;
+                          return (
+                            <button
+                              key={destination.key}
+                              type="button"
+                              role="radio"
+                              aria-checked={active}
+                              onClick={() => {
+                                setDestinationType(destination.key);
+                                setFormError(null);
+                              }}
+                              className={`rounded-full px-3.5 py-1.5 text-[11px] font-bold transition-all ${
+                                active
+                                  ? "bg-primary text-white shadow-md shadow-primary/25"
+                                  : "bg-pale text-slate hover:text-navy"
+                              }`}
+                            >
                               {destination.label}
-                            </span>
-                            <span className="mt-0.5 block break-all font-mono text-sm font-bold text-navy">
-                              {destination.value}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                    {activeDestination ? (
-                      <div className="mb-5 flex items-start justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/[0.08] px-3.5 py-2.5">
-                        <p className="text-xs font-medium leading-relaxed text-amber-700">
-                          {r.binanceWarning.replace("{asset}", selected.asset)}
-                        </p>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : null}
+
+                    <div className="rounded-2xl border border-primary/20 bg-pale/60 p-4 mb-2">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-slate">
+                            {activeDestination?.label ?? r.binanceTitle}
+                          </p>
+                          <p className="break-all font-mono text-sm font-bold text-navy">
+                            {activeDestination?.value ?? "—"}
+                          </p>
+                        </div>
                         <button
                           type="button"
-                          onClick={() => copyAddress(activeDestination.value)}
-                          className="shrink-0 rounded-lg bg-amber-500/15 px-2.5 py-1 text-[11px] font-bold text-amber-700 transition-colors hover:bg-amber-500/25"
+                          onClick={() => activeDestination && copyAddress(activeDestination.value)}
+                          disabled={!activeDestination}
+                          className="shrink-0 rounded-lg bg-primary/10 px-2.5 py-1.5 text-[11px] font-bold text-primary transition-colors hover:bg-primary/15 disabled:opacity-40"
                         >
                           {r.copyAddress}
                         </button>
                       </div>
-                    ) : (
-                      <p className="mb-5 rounded-xl border border-amber-500/30 bg-amber-500/[0.08] px-3.5 py-2.5 text-xs font-medium leading-relaxed text-amber-700">
-                        {r.binanceWarning.replace("{asset}", selected.asset)}
-                      </p>
-                    )}
+                    </div>
+
+                    <p className="mb-5 rounded-xl border border-amber-500/30 bg-amber-500/[0.08] px-3.5 py-2.5 text-xs font-medium leading-relaxed text-amber-700">
+                      {r.binanceWarning.replace("{asset}", selected.asset)}
+                    </p>
                   </>
                 ) : (
                   <>
