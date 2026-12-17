@@ -118,6 +118,12 @@ In the Supabase Dashboard open the **SQL Editor** and run the files from
     Customers can only read their own rows; `save_payout_account()` and
     `delete_payout_account()` validate the destination exactly like a
     withdrawal and enforce the two-account limit under a profile row lock.
+16. **`016_ad_gate_rewards_claim.sql`** — `platform_settings` (`ad_gate_url`,
+    `ad_gate_seconds`) managed by admins; `claim_investment()` credits one daily
+    package return per day into the ledger and completes a package at the end
+    of its term; the rewards catalogue gains amount/link/order with admin
+    policies, and `claim_reward()` records a single claim per user per reward
+    and credits the reward amount.
 
 All files are safe on a fresh project (`IF NOT EXISTS` / `DROP ... IF
 EXISTS` guards) and safe to apply in order on a database where earlier

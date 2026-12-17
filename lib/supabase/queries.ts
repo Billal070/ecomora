@@ -74,6 +74,7 @@ export interface ActiveInvestment {
   starts_at: string | null;
   ends_at: string | null;
   created_at: string;
+  last_claimed_at?: string | null;
 }
 
 
@@ -334,7 +335,7 @@ export async function fetchMyInvestments(
   const { data, error } = await supabase
     .from("user_investments")
     .select(
-      "id, status, starts_at, ends_at, created_at, price_paid, daily_return, duration_days, days_credited, plans(name, slug)"
+      "id, status, starts_at, ends_at, created_at, price_paid, daily_return, duration_days, days_credited, last_claimed_at, plans(name, slug)"
     )
     .eq("user_id", user.id)
     .order("created_at", { ascending: false });
@@ -353,9 +354,90 @@ export async function fetchMyInvestments(
     daily_return: row.daily_return,
     duration_days: row.duration_days,
     days_credited: row.days_credited,
+    last_claimed_at: row.last_claimed_at ?? null,
     plan_name: row.plans?.name ?? "Package",
     plan_slug: row.plans?.slug ?? null,
   }));
+}
+
+// ── Ad gate, package claims and rewards (migration 016) ──────────────────────
+
+export interface AdGateSettings {
+  adUrl: string;
+  seconds: number;
+}
+
+export async function fetchAdGateSettings(supabase: SupabaseClient): Promise<AdGateSettings> {
+  const { data, error } = await supabase
+    .from("platform_settings")
+    .select("key, value")
+    .in("key", ["ad_gate_url", "ad_gate_seconds"]);
+  if (error) throw error;
+  const map = Object.fromEntries((data ?? []).map((row) => [row.key, row.value]));
+  const seconds = Number(map.ad_gate_seconds);
+  return {
+    adUrl: (map.ad_gate_url ?? "").trim(),
+    seconds: Number.isFinite(seconds) ? Math.min(120, Math.max(3, Math.round(seconds))) : 10,
+  };
+}
+
+export interface ClaimResult {
+  amount: number;
+  days_credited: number;
+  duration_days: number;
+  completed: boolean;
+}
+
+export async function claimInvestment(
+  supabase: SupabaseClient,
+  investmentId: string
+): Promise<ClaimResult> {
+  const { data, error } = await supabase.rpc("claim_investment", { p_id: investmentId });
+  if (error) throw error;
+  const row = data as { amount: number | string; days_credited: number; duration_days: number; completed: boolean };
+  return {
+    amount: toNumber(row.amount),
+    days_credited: toNumber(row.days_credited),
+    duration_days: toNumber(row.duration_days),
+    completed: Boolean(row.completed),
+  };
+}
+
+export interface RewardRow {
+  id: string;
+  name: string;
+  description: string | null;
+  amount: number | string;
+  link: string | null;
+  sort_order: number | string;
+}
+
+export async function fetchActiveRewards(supabase: SupabaseClient): Promise<RewardRow[]> {
+  const { data, error } = await supabase
+    .from("rewards")
+    .select("id, name, description, amount, link, sort_order")
+    .eq("is_active", true)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
+  if (error) throw error;
+  return (data ?? []) as RewardRow[];
+}
+
+export async function fetchMyRewardClaimIds(supabase: SupabaseClient): Promise<string[]> {
+  const { data, error } = await supabase.from("reward_claims").select("reward_id");
+  if (error) throw error;
+  return (data ?? [])
+    .map((row) => row.reward_id as string | null)
+    .filter((id): id is string => Boolean(id));
+}
+
+export async function claimReward(
+  supabase: SupabaseClient,
+  rewardId: string
+): Promise<number> {
+  const { data, error } = await supabase.rpc("claim_reward", { p_reward_id: rewardId });
+  if (error) throw error;
+  return toNumber(data as number | string);
 }
 
 // Buys a package through `purchase_plan()`, which checks the available

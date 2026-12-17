@@ -1,21 +1,33 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/components/LanguageProvider";
 import { PageHeader, EmptyState, SummaryCard, DataError } from "@/components/panel/ui";
 import { GemIcon, getTierStyle } from "@/components/panel/plan-style";
+import AdGateClaimButton from "@/components/panel/AdGateClaimButton";
 import { useToast } from "@/components/panel/Toast";
+import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import {
+  claimInvestment,
+  fetchAdGateSettings,
   fetchMyInvestments,
   formatUSDT,
   toNumber,
   type ActiveInvestment,
+  type AdGateSettings,
 } from "@/lib/supabase/queries";
 
-function ActiveTaskCard({ investment }: { investment: ActiveInvestment }) {
+function ActiveTaskCard({
+  investment,
+  adSettings,
+  onClaim,
+}: {
+  investment: ActiveInvestment;
+  adSettings: AdGateSettings;
+  onClaim: (investment: ActiveInvestment) => Promise<void>;
+}) {
   const { t } = useLanguage();
-  const { push } = useToast();
   const tt = t.panel.tasks;
 
   const daily = toNumber(investment.daily_return);
@@ -82,14 +94,12 @@ function ActiveTaskCard({ investment }: { investment: ActiveInvestment }) {
         </div>
       </div>
 
-      <button
-        type="button"
-        onClick={() => push(tt.claimPending, "info")}
-        disabled={completed}
-        className="btn-gradient w-full disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        {tt.claim}
-      </button>
+      <AdGateClaimButton
+        adUrl={adSettings.adUrl}
+        seconds={adSettings.seconds}
+        onClaim={() => onClaim(investment)}
+        completed={completed}
+      />
     </div>
   );
 }
@@ -97,7 +107,15 @@ function ActiveTaskCard({ investment }: { investment: ActiveInvestment }) {
 // One premium card per purchased package, styled like the catalogue cards.
 // A user can own several packages at once (the same one more than once too),
 // so this is rendered in a grid.
-function PurchasedPlanCard({ investment }: { investment: ActiveInvestment }) {
+function PurchasedPlanCard({
+  investment,
+  adSettings,
+  onClaim,
+}: {
+  investment: ActiveInvestment;
+  adSettings: AdGateSettings;
+  onClaim: (investment: ActiveInvestment) => Promise<void>;
+}) {
   const { t } = useLanguage();
   const tt = t.panel.tasks;
   const tier = getTierStyle(investment.plan_slug);
@@ -203,14 +221,27 @@ function PurchasedPlanCard({ investment }: { investment: ActiveInvestment }) {
           <p className="mt-2 text-[11px] text-slate">
             {tt.started}: {started}
           </p>
+
+          <div className="mt-4">
+            <AdGateClaimButton
+              adUrl={adSettings.adUrl}
+              seconds={adSettings.seconds}
+              onClaim={() => onClaim(investment)}
+              completed={completed}
+              className="btn-gradient w-full text-sm"
+            />
+          </div>
         </div>
       </div>
     </article>
   );
 }
 
-export default function TasksPage() {  const { t } = useLanguage();
+export default function TasksPage() {
+  const { t } = useLanguage();
   const tt = t.panel.tasks;
+  const { push } = useToast();
+  const [adSettings, setAdSettings] = useState<AdGateSettings>({ adUrl: "", seconds: 10 });
   const [tab, setTab] = useState<"tasks" | "plans">("tasks");
   const [income, setIncome] = useState<{ total: number; today: number } | null>(null);
   const [incomeLoaded, setIncomeLoaded] = useState(false);
@@ -285,6 +316,45 @@ export default function TasksPage() {  const { t } = useLanguage();
   }, []);
 
   const activeInvestments = (investments ?? []).filter((row) => row.status !== "cancelled");
+
+  // Rewarded-ad configuration (admin editable); empty url = no gate.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        if (!isSupabaseConfigured()) return;
+        const settings = await fetchAdGateSettings(createClient());
+        if (!cancelled) setAdSettings(settings);
+      } catch {
+        // The claim still works without the gate.
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const handleClaim = useCallback(
+    async (investment: ActiveInvestment) => {
+      try {
+        const supabase = createClient();
+        const result = await claimInvestment(supabase, investment.id);
+        push(tt.claimSuccess.replace("{amount}", formatUSDT(result.amount)), "success");
+        const rows = await fetchMyInvestments(supabase);
+        setInvestments(rows);
+      } catch (e) {
+        const message = String((e as { message?: string } | null)?.message ?? "");
+        if (message.includes("already_claimed_today")) {
+          push(tt.alreadyClaimed, "info");
+        } else if (message.includes("completed") || message.includes("not_active")) {
+          push(tt.notActive, "info");
+        } else {
+          push(tt.claimFailed, "error");
+        }
+      }
+    },
+    [push, tt]
+  );
 
   return (
     <div>
@@ -364,7 +434,12 @@ export default function TasksPage() {  const { t } = useLanguage();
         ) : (
           <div className="grid gap-4">
             {activeInvestments.map((investment) => (
-              <ActiveTaskCard key={investment.id} investment={investment} />
+              <ActiveTaskCard
+                key={investment.id}
+                investment={investment}
+                adSettings={adSettings}
+                onClaim={handleClaim}
+              />
             ))}
           </div>
         )
@@ -436,7 +511,12 @@ export default function TasksPage() {  const { t } = useLanguage();
 
           <div className="grid gap-4 sm:grid-cols-2">
             {activeInvestments.map((investment) => (
-              <PurchasedPlanCard key={investment.id} investment={investment} />
+              <PurchasedPlanCard
+                key={investment.id}
+                investment={investment}
+                adSettings={adSettings}
+                onClaim={handleClaim}
+              />
             ))}
           </div>
         </>
